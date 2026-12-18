@@ -1,0 +1,3816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>anv_physics Unified — AP Physics C Speed-Run &amp; Interactive Labs</title>
+  <style>
+/* =========================================
+   anv_physics — Modern Offline Dark Theme
+   ========================================= */
+:root {
+  --bg-app: #0b1120;
+  --bg-sidebar: #0f172a;
+  --bg-card: #162033;
+  --bg-card-hover: #1c2942;
+  --bg-elevated: #1e293b;
+  --border: #2a3a54;
+  --border-light: #3b4f70;
+
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+
+  /* Track Accent (defaults to Mechanics Cyan; switches via body[data-track="em"]) */
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-glow: rgba(56, 189, 248, 0.35);
+
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.15);
+  --danger: #fb7185;
+  --danger-soft: rgba(251, 113, 133, 0.15);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  --font-math: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+body[data-track="em"] {
+  --accent: #a78bfa;
+  --accent-soft: rgba(167, 139, 250, 0.14);
+  --accent-glow: rgba(167, 139, 250, 0.35);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg-app);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hidden { display: none !important; }
+.mt-8 { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.stack-16 { display: flex; flex-direction: column; gap: 16px; }
+
+/* =========================================
+   App Shell & Sidebar
+   ========================================= */
+.app-shell {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.sidebar {
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px;
+  gap: 16px;
+  overflow-y: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+.brand-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-math);
+  font-size: 20px;
+  font-weight: 700;
+  box-shadow: 0 0 18px var(--accent-glow);
+}
+
+.brand h1 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Track Switcher */
+.track-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  gap: 4px;
+}
+
+.track-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.track-btn.active {
+  background: var(--bg-card);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--border-light);
+}
+
+/* Crunch Mode Toggle */
+.crunch-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  user-select: none;
+}
+
+.crunch-toggle input { display: none; }
+
+.toggle-slider {
+  width: 34px;
+  height: 18px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  position: relative;
+  transition: 0.2s;
+}
+
+.toggle-slider::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  top: 2px;
+  left: 2px;
+  transition: 0.2s;
+}
+
+.crunch-toggle input:checked + .toggle-slider {
+  background: var(--warning-soft);
+  border-color: var(--warning);
+}
+
+.crunch-toggle input:checked + .toggle-slider::after {
+  background: var(--warning);
+  transform: translateX(16px);
+}
+
+.toggle-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+/* Unit Nav */
+.unit-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.unit-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: 0.15s ease;
+}
+
+.unit-item:hover {
+  background: var(--bg-card);
+  color: var(--text-main);
+}
+
+.unit-item.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text-main);
+}
+
+.unit-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.unit-item-pct {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+.progress-track {
+  width: 100%;
+  height: 5px;
+  background: var(--bg-app);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.sidebar-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.overall-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* =========================================
+   Main Area, Top Bar & Tabs
+   ========================================= */
+.main-area {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mobile-menu-btn {
+  display: none;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.unit-breadcrumb {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.unit-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.weight-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.tabs-bar {
+  display: flex;
+  gap: 4px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-sidebar);
+  overflow-x: auto;
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 13px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: 0.15s ease;
+}
+
+.tab-btn:hover { color: var(--text-main); }
+.tab-btn.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.content-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.tab-panel { display: none; max-width: 1120px; margin: 0 auto; }
+.tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================
+   Cards, Buttons & Grids
+   ========================================= */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.accent-card {
+  background: linear-gradient(135deg, var(--bg-card), rgba(56, 189, 248, 0.06));
+  border-color: var(--border-light);
+}
+
+body[data-track="em"] .accent-card {
+  background: linear-gradient(135deg, var(--bg-card), rgba(167, 139, 250, 0.07));
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  gap: 12px;
+}
+
+.card-header h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.hint-text {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.btn-primary, .btn-secondary, .btn-ghost {
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: 0.15s ease;
+  border: 1px solid transparent;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #0b1120;
+}
+.btn-primary:hover { filter: brightness(1.1); }
+
+.btn-secondary {
+  background: var(--bg-elevated);
+  border-color: var(--border-light);
+  color: var(--text-main);
+}
+.btn-secondary:hover { background: var(--bg-card-hover); }
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+.btn-ghost:hover { color: var(--text-main); border-color: var(--border-light); }
+
+.btn-sm { padding: 6px 10px; font-size: 12px; }
+
+/* =========================================
+   Concept, Calculus Notes & Offline Math
+   ========================================= */
+.intuition-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.intuition-list li {
+  padding-left: 16px;
+  position: relative;
+  color: var(--text-main);
+  font-size: 14px;
+}
+
+.intuition-list li::before {
+  content: "•";
+  color: var(--accent);
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+}
+
+.callout-text {
+  font-size: 14px;
+  color: var(--text-main);
+  line-height: 1.6;
+}
+
+.formula-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.formula-box {
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.formula-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.formula-expr {
+  font-family: var(--font-math);
+  font-size: 20px;
+  color: var(--text-main);
+  letter-spacing: 0.02em;
+}
+
+.var-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.var-chip {
+  font-family: var(--font-math);
+  font-size: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 2px 7px;
+  cursor: pointer;
+}
+
+.var-chip:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.var-inspector {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+/* =========================================
+   Interactive Canvas Lab
+   ========================================= */
+.lab-layout {
+  display: grid;
+  grid-template-columns: 1fr 290px;
+  gap: 16px;
+  align-items: start;
+}
+
+.canvas-wrapper {
+  background: #070b14;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+
+#sim-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+#sim-canvas:active {
+  cursor: grabbing;
+}
+
+.lab-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.slider-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.slider-label-row span:last-child {
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.lab-readouts {
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.readout-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Variation Pills & Live Formulas inside Lab */
+.variant-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.variant-btn {
+  flex: 1 1 auto;
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  border-radius: 6px;
+  padding: 6px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.variant-btn:hover {
+  border-color: var(--accent);
+  color: var(--text-main);
+}
+
+.variant-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.speed-control {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+
+.drag-hint {
+  font-size: 11.5px;
+  color: var(--text-dim);
+  margin-top: 4px;
+  font-style: italic;
+}
+
+.lab-formulas {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lab-formulas-title {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  margin-bottom: 2px;
+}
+
+.lab-formula-line {
+  font-family: var(--font-math);
+  font-size: 13px;
+  color: var(--accent);
+}
+
+/* =========================================
+   Tiered Examples & Step Reveal
+   ========================================= */
+.tier-filter-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.tier-pill {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tier-pill.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.tier-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 6px;
+  letter-spacing: 0.04em;
+}
+.tier-beginner { background: var(--success-soft); color: var(--success); }
+.tier-intermediate { background: var(--warning-soft); color: var(--warning); }
+.tier-expert { background: var(--danger-soft); color: var(--danger); }
+
+.step-box {
+  background: var(--bg-app);
+  border-left: 3px solid var(--accent);
+  padding: 10px 14px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+/* Teacher's Note Callout */
+.teacher-note {
+  margin-top: 10px;
+  padding: 9px 12px;
+  background: var(--warning-soft);
+  border-left: 3px solid var(--warning);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 13px;
+  color: var(--text-main);
+  line-height: 1.45;
+}
+
+.teacher-note-label {
+  font-weight: 700;
+  color: var(--warning);
+  margin-right: 4px;
+}
+
+.links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.practice-link {
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--border-light);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+}
+
+.practice-link:hover { border-color: var(--accent); }
+
+/* =========================================
+   MCQ Quiz
+   ========================================= */
+.quiz-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.quiz-score {
+  font-size: 15px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+.mcq-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.mcq-opt {
+  text-align: left;
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  color: var(--text-main);
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.mcq-opt:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--bg-card-hover);
+}
+
+.mcq-opt.correct {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.mcq-opt.wrong {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.mcq-explanation {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-app);
+  border: 1px solid var(--border-light);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* =========================================
+   Formula Sheet Drawer
+   ========================================= */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 40;
+}
+
+.formula-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(440px, 100%);
+  height: 100vh;
+  background: var(--bg-sidebar);
+  border-left: 1px solid var(--border-light);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.45);
+}
+
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* =========================================
+   Responsive
+   ========================================= */
+@media (max-width: 960px) {
+  .lab-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 780px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .mobile-menu-btn { display: inline-block; }
+  .sidebar {
+    position: fixed;
+    left: -290px;
+    top: 0;
+    bottom: 0;
+    width: 280px;
+    z-index: 60;
+    transition: left 0.25s ease;
+  }
+  .sidebar.open { left: 0; }
+}
+
+/* Tablet adjustments */
+@media (min-width: 781px) and (max-width: 1024px) {
+  .app-shell { grid-template-columns: 260px 1fr; }
+  .lab-layout { grid-template-columns: 1fr; }
+  .tab-btn { padding: 11px 14px; font-size: 13px; }
+  .lab-hub-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+}
+
+/* Small mobile adjustments */
+@media (max-width: 480px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .mobile-menu-btn { display: inline-block; }
+  .sidebar {
+    position: fixed;
+    left: -290px;
+    top: 0;
+    bottom: 0;
+    width: 280px;
+    z-index: 60;
+    transition: left 0.25s ease;
+  }
+  .sidebar.open { left: 0; }
+  .main-area { padding: 0; }
+  .topbar { padding: 12px 14px; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .topbar-right { width: 100%; justify-content: space-between; }
+  .tabs-bar { padding: 0 12px; gap: 2px; }
+  .tab-btn { padding: 10px 12px; font-size: 12.5px; }
+  .content-scroll { padding: 12px; }
+  .card { padding: 16px; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .formula-box { padding: 14px; }
+  .lab-hub-grid { grid-template-columns: 1fr; }
+  .lab-layout { grid-template-columns: 1fr; }
+  .canvas-wrapper { height: 260px; }
+  .unified-lab-view { padding: 12px 14px 30px; }
+  .lab-suite-banner { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .lab-suite-pills { width: 100%; justify-content: space-between; }
+  .lab-stage-wrap { min-height: 420px; }
+  .lab-stage-frame { height: 480px; }
+  .formula-drawer { width: 100%; right: 0; }
+  .drawer-header { padding: 14px 16px; }
+  .drawer-body { padding: 14px 16px; }
+  .btn-primary, .btn-secondary, .btn-ghost { padding: 10px 16px; font-size: 14px; min-height: 44px; }
+  .tab-btn { min-height: 44px; }
+  .mcq-opt, .variant-btn, .tier-pill { min-height: 44px; font-size: 14px; }
+  .unit-item { min-height: 48px; padding: 12px; }
+  .track-btn { padding: 10px; font-size: 14px; }
+}
+
+/* Ensure scroll works on lab content panel */
+#panel-lab .lab-card { height: auto; min-height: 400px; }
+#panel-lab .lab-layout { display: grid; gap: 16px; }
+#panel-lab .canvas-wrapper { min-height: 300px; }
+#panel-lab .lab-controls { min-height: 200px; }
+
+/* Touch-friendly active states */
+.tab-btn:active, .unit-item:active, .track-btn:active, .tier-pill:active, .mcq-opt:active {
+  transform: scale(0.98);
+}
+
+/* Formula drawer backdrop close on mobile */
+.drawer-backdrop { backdrop-filter: blur(2px); }
+.mode-switcher {
+  display: flex;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(15, 23, 42, 0.7);
+  border-bottom: 1px solid var(--border, #334155);
+}
+.mode-tab {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: transparent;
+  color: #cbd5e1;
+  font-weight: 600;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.mode-tab.active {
+  background: var(--accent, #38bdf8);
+  color: #0f172a;
+  border-color: var(--accent, #38bdf8);
+}
+.unified-lab-view {
+  padding: 18px 22px 36px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+}
+.lab-suite-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+.lab-suite-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lab-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+.lab-hub-card {
+  padding: 14px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.lab-hub-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent, #38bdf8);
+}
+.lab-hub-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lab-hub-card.active-lab {
+  border-color: var(--accent, #38bdf8);
+  box-shadow: 0 0 0 1px var(--accent, #38bdf8);
+}
+.lab-hub-file {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  font-family: monospace;
+}
+.lab-stage-wrap {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: #0b1120;
+  min-height: 680px;
+}
+.lab-stage-frame {
+  width: 100%;
+  height: 760px;
+  border: 0;
+  display: block;
+}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      
+      <div class="brand">
+        <div class="brand-logo">Δ</div>
+        <div>
+          <h1>anv_physics</h1>
+          <span class="brand-sub">AP Physics C • Offline</span>
+        </div>
+      </div>
+
+      <!-- Track Switcher -->
+      <div class="track-switcher" role="tablist" aria-label="Course Track">
+        <button class="track-btn active" data-track="mech" id="btn-track-mech">Mechanics</button>
+        <button class="track-btn" data-track="em" id="btn-track-em">E &amp; M</button>
+      </div>
+
+      <!-- Crunch Mode Toggle -->
+      <label class="crunch-toggle" title="Hide beginner notes and focus on formulas, expert FRQs, and MCQs">
+        <input type="checkbox" id="crunch-mode-checkbox" />
+        <span class="toggle-slider"></span>
+        <span class="toggle-label">Crunch Mode</span>
+      </label>
+
+      <!-- Unit Navigation List (populated by app.js) -->
+      <nav class="unit-nav" id="unit-nav" aria-label="Physics Units">
+        <!-- JS injects unit buttons here -->
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <div class="overall-progress-label">
+          <span>Course Mastery</span>
+          <span id="overall-progress-text">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="overall-progress-fill" style="width: 0%;"></div>
+        </div>
+        <button class="btn-ghost btn-sm" id="btn-reset-progress">Reset Progress</button>
+      </div>
+    
+      <div class="mode-switcher" role="tablist" aria-label="Workspace Mode">
+        <button class="mode-tab active" id="mode-speedrun" data-mode="speedrun">Speed-Run</button>
+        <button class="mode-tab" id="mode-labs" data-mode="labs">Interactive Labs (12)</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <!-- Speed-Run SPA Content (toggled by the mode switcher) -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Menu">☰</button>
+          <div>
+            <div class="unit-breadcrumb" id="unit-breadcrumb">Mechanics • Unit 1</div>
+            <h2 class="unit-title" id="unit-title">Kinematics</h2>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="weight-badge" id="unit-weight">10%–15% Exam Weight</span>
+          <button class="btn-primary" id="btn-open-formulas">Formula Sheet</button>
+        </div>
+      </header>
+
+      <div class="tabs-bar" role="tablist" aria-label="Unit Sections">
+        <button class="tab-btn active" data-tab="concept">1. Concept &amp; Formulas</button>
+        <button class="tab-btn" data-tab="lab">2. Interactive Lab</button>
+        <button class="tab-btn" data-tab="examples">3. Tiered Examples</button>
+        <button class="tab-btn" data-tab="quiz">4. MCQ Quiz</button>
+      </div>
+
+      <main class="content-scroll" id="content-area">
+        <!-- Tab: Concept & Formulas -->
+        <section class="tab-panel active" id="panel-concept">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>60-Second Intuition</h3>
+              </div>
+              <ul class="intuition-list" id="intuition-list"></ul>
+            </div>
+
+            <div class="card accent-card">
+              <div class="card-header">
+                <h3>Calculus Strategy</h3>
+              </div>
+              <p id="calculus-strategy" class="callout-text"></p>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header">
+              <h3>Core Formulas</h3>
+              <span class="hint-text">Click a variable chip to inspect its meaning &amp; SI unit</span>
+            </div>
+            <div class="formula-grid" id="formula-grid"></div>
+            <div class="var-inspector hidden" id="var-inspector"></div>
+          </div>
+        </section>
+
+        <!-- Tab: Interactive Lab -->
+        <section class="tab-panel" id="panel-lab">
+          <div class="card lab-card">
+            <div class="card-header">
+              <h3 id="lab-title">Interactive Simulation</h3>
+              <div class="lab-actions">
+                <button class="btn-secondary btn-sm" id="lab-btn-toggle">Pause</button>
+                <button class="btn-ghost btn-sm" id="lab-btn-reset">Reset</button>
+              </div>
+            </div>
+            <div class="lab-layout">
+              <div class="canvas-wrapper">
+                <canvas id="sim-canvas" width="720" height="400"></canvas>
+              </div>
+              <div class="lab-controls">
+                <div id="lab-sliders"></div>
+                <div class="lab-readouts" id="lab-readouts"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab: Tiered Examples -->
+        <section class="tab-panel" id="panel-examples">
+          <div class="tier-filter-bar" id="tier-filter-bar">
+            <button class="tier-pill active" data-tier="all">All Tiers</button>
+            <button class="tier-pill" data-tier="beginner">Beginner</button>
+            <button class="tier-pill" data-tier="intermediate">Intermediate</button>
+            <button class="tier-pill" data-tier="expert">Expert (AP FRQ)</button>
+          </div>
+          <div id="examples-container" class="stack-16"></div>
+
+          <div class="card mt-16 practice-links-card">
+            <div class="card-header">
+              <h3>More Practice (Requires Internet)</h3>
+            </div>
+            <div class="links-row" id="practice-links"></div>
+          </div>
+        </section>
+
+        <!-- Tab: MCQ Quiz -->
+        <section class="tab-panel" id="panel-quiz">
+          <div class="quiz-header">
+            <div class="quiz-score" id="quiz-score">Score: 0 / 0</div>
+            <button class="btn-secondary btn-sm" id="btn-retry-quiz">Retry Quiz</button>
+          </div>
+          <div id="quiz-container" class="stack-16"></div>
+        </section>
+      </main>
+
+      <!-- Slide-Over Formula Sheet Drawer (offline) -->
+      <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
+      <aside class="formula-drawer hidden" id="formula-drawer" aria-label="Quick Formula Sheet">
+        <div class="drawer-header">
+          <div>
+            <div class="unit-breadcrumb">Formula Sheet • Offline</div>
+            <span class="hint-text">Quick reference — no internet needed</span>
+          </div>
+          <button class="btn-ghost btn-sm" id="btn-close-formulas">✕</button>
+        </div>
+        <div class="drawer-body" id="drawer-body"></div>
+      </aside>
+
+      
+
+      <section class="unified-lab-view" id="unified-lab-view" style="display:none;">
+        <div class="lab-suite-banner">
+          <div>
+            <div class="unit-breadcrumb">Integrated Lab Suite • Mechanics + E&amp;M</div>
+            <h3 id="active-lab-title">Mechanics: Friction Lab</h3>
+          </div>
+          <div class="lab-suite-pills">
+            <button class="btn-ghost btn-sm" id="btn-back-to-unit">← Back to Speed-Run Unit</button>
+            <a class="btn-ghost btn-sm" id="btn-open-lab-newtab" href="mechanics/friction_lab.html" target="_blank" rel="noopener">Open Standalone ↗</a>
+          </div>
+        </div>
+
+        <div>
+          <div class="unit-breadcrumb" style="margin-bottom:8px;">AP Physics C: Mechanics Labs (6)</div>
+          <div class="lab-hub-grid">
+        <div class="lab-hub-card" data-src="mechanics/friction_lab.html">
+          <div class="lab-hub-card-top">
+            <strong>Friction Lab</strong>
+            <button class="btn-ghost btn-sm open-lab-btn" data-src="mechanics/friction_lab.html" data-title="Friction Lab">Launch Lab</button>
+          </div>
+          <div class="lab-hub-file">mechanics/friction_lab.html</div>
+        </div>
+        
+
+        <div class="lab-hub-card" data-src="mechanics/kinematics_lab.html">
+          <div class="lab-hub-card-top">
+            <strong>Kinematics Lab</strong>
+            <button class="btn-ghost btn-sm open-lab-btn" data-src="mechanics/kinematics_lab.html" data-title="Kinematics Lab">Launch Lab</button>
+          </div>
+          <div class="lab-hub-file">mechanics/kinematics_lab.html</div>
+        </div>
+        
+
+        <div class="lab-hub-card" data-src="mechanics/circular_motion_lab.html">
+          <div class="lab-hub-card-top">
+            <strong>Circular Motion Lab</strong>
+            <button class="btn-ghost btn-sm open-lab-btn" data-src="mechanics/circular_motion_lab.html" data-title="Circular Motion Lab">Launch Lab</button>
+          </div>
+          <div class="lab-hub-file">mechanics/circular_motion_lab.html</div>
+        </div>
+        
+
+        <div class="lab-hub-card" data-src="mechanics/energy_momentum_lab.html">
+          <div class="lab-hub-card-top">
+            <strong>Energy & Momentum Lab</strong>
+            <button class="btn-ghost btn-sm open-lab-btn" data-src="mechanics/energy_momentum_lab.html" data-title="Energy & Momentum Lab">Launch Lab</button>
+          </div>
+          <div class="lab-hub-file">mechanics/energy_momentum_lab.html</div>
+        </div>
+        
+
+        <div class="lab-hub-card" data-src="mechanics/rotation_lab.html">
+          <div class="lab-hub-card-top">
+            <strong>Rotation Lab</strong>
+            <button class="btn-ghost btn-sm open-lab-btn" data-src="mechanics/rotation_lab.html" data-title="Rotation Lab">Launch Lab</button>
+          </div>
+          <div class="lab-hub-file">mechanics/rotation_lab.html</div>
+        </div>
+        
+
+        <div class="lab-hub-card" data-src="mechanics/oscillations_lab.html">
+          <div class="lab-hub-card-top">
+            <strong>Oscillations Lab</strong>
+            <button class="btn-ghost btn-sm open-lab-btn" data-src="mechanics/oscillations_lab.html" data-title="Oscillations Lab">Launch Lab</button>
+          </div>
+          <div class="lab-hub-file">mechanics/oscillations_lab.html</div>
+        </div>
+        </div>
+        </div>
+
+        <div>
+          <div class="unit-breadcrumb" style="margin-bottom:8px;">AP Physics C: Electricity &amp; Magnetism Labs (6)</div>
+          <div class="lab-hub-grid">
+        <div class="lab-hub-card" data-src="em/electrostatics_lab.html">
+          <div class="lab-hub-card-top">
+            <strong>Electrostatics Lab</strong>
+            <button class="btn-ghost btn-sm open-lab-btn" data-src="em/electrostatics_lab.html" data-title="Electrostatics Lab">Launch Lab</button>
+          </div>
+          <div class="lab-hub-file">em/electrostatics_lab.html</div>
+        </div>
+        
+
+        <div class="lab-hub-card" data-src="em/capacitors_lab.html">
+          <div class="lab-hub-card-top">
+            <strong>Capacitors Lab</strong>
+            <button class="btn-ghost btn-sm open-lab-btn" data-src="em/capacitors_lab.html" data-title="Capacitors Lab">Launch Lab</button>
+          </div>
+          <div class="lab-hub-file">em/capacitors_lab.html</div>
+        </div>
+        
+
+        <div class="lab-hub-card" data-src="em/circuits_lab.html">
+          <div class="lab-hub-card-top">
+            <strong>Circuits Lab</strong>
+            <button class="btn-ghost btn-sm open-lab-btn" data-src="em/circuits_lab.html" data-title="Circuits Lab">Launch Lab</button>
+          </div>
+          <div class="lab-hub-file">em/circuits_lab.html</div>
+        </div>
+        
+
+        <div class="lab-hub-card" data-src="em/magnetism_lab.html">
+          <div class="lab-hub-card-top">
+            <strong>Magnetism Lab</strong>
+            <button class="btn-ghost btn-sm open-lab-btn" data-src="em/magnetism_lab.html" data-title="Magnetism Lab">Launch Lab</button>
+          </div>
+          <div class="lab-hub-file">em/magnetism_lab.html</div>
+        </div>
+        
+
+        <div class="lab-hub-card" data-src="em/induction_lab.html">
+          <div class="lab-hub-card-top">
+            <strong>Induction Lab</strong>
+            <button class="btn-ghost btn-sm open-lab-btn" data-src="em/induction_lab.html" data-title="Induction Lab">Launch Lab</button>
+          </div>
+          <div class="lab-hub-file">em/induction_lab.html</div>
+        </div>
+        
+
+        <div class="lab-hub-card" data-src="em/maxwell_em_lab.html">
+          <div class="lab-hub-card-top">
+            <strong>Maxwell & EM Waves Lab</strong>
+            <button class="btn-ghost btn-sm open-lab-btn" data-src="em/maxwell_em_lab.html" data-title="Maxwell & EM Waves Lab">Launch Lab</button>
+          </div>
+          <div class="lab-hub-file">em/maxwell_em_lab.html</div>
+        </div>
+        </div>
+        </div>
+
+        <div class="lab-stage-wrap">
+          <iframe class="lab-stage-frame" id="lab-stage-frame" src="mechanics/friction_lab.html" title="Interactive Physics Lab"></iframe>
+        </div>
+      </section>
+
+      
+    </div>
+  </div>
+
+  <script>
+/* =========================================================
+   anv_physics — Complete AP Physics C Curriculum (Offline)
+   With Crisp Teacher's Notes & Intuition Cues
+   ========================================================= */
+window.PHYSICS_DATA = {
+  tracks: {
+    mech: { id: "mech", name: "Mechanics" },
+    em: { id: "em", name: "Electricity & Magnetism" }
+  },
+
+  units: [
+    // ==================== MECHANICS (Units 1–7) ====================
+    {
+      id: "m1",
+      track: "mech",
+      number: 1,
+      title: "Kinematics",
+      weight: "10%–15% Exam Weight",
+      intuition: [
+        "Position x(t), velocity v(t), and acceleration a(t) form a derivative/integral ladder: differentiate going down, integrate going up.",
+        "Area under a v–t graph is displacement (Δx); slope is acceleration (a). Area under an a–t graph is change in velocity (Δv).",
+        "In 2D projectile motion, horizontal (aₓ = 0) and vertical (aᵧ = −g) motions are independent and share only time t."
+      ],
+      calculus:
+        "Use the big 4 constant-acceleration equations ONLY when a is constant. The moment you see a(t), v(t), or a(x), switch to calculus: v = dx/dt, a = dv/dt = v·dv/dx, and integrate with explicit initial conditions (x₀, v₀).",
+      formulas: [
+        {
+          label: "Derivative Ladder",
+          expr: "v = dx/dt ,  a = dv/dt = v(dv/dx)",
+          vars: [
+            { sym: "x", desc: "Position along an axis", unit: "m" },
+            { sym: "v", desc: "Instantaneous velocity", unit: "m/s" },
+            { sym: "a", desc: "Instantaneous acceleration", unit: "m/s²" }
+          ]
+        },
+        {
+          label: "Constant Acceleration",
+          expr: "x = x₀ + v₀t + ½at²",
+          vars: [
+            { sym: "x₀", desc: "Initial position at t = 0", unit: "m" },
+            { sym: "v₀", desc: "Initial velocity at t = 0", unit: "m/s" },
+            { sym: "t", desc: "Elapsed time", unit: "s" }
+          ]
+        },
+        {
+          label: "Velocity–Displacement (no t)",
+          expr: "v² = v₀² + 2a(x − x₀)",
+          vars: [
+            { sym: "Δx", desc: "Displacement (x − x₀)", unit: "m" },
+            { sym: "a", desc: "Constant acceleration", unit: "m/s²" }
+          ]
+        },
+        {
+          label: "Projectile Range (level ground)",
+          expr: "R = (v₀² sin 2θ) / g",
+          vars: [
+            { sym: "θ", desc: "Launch angle above horizontal", unit: "rad or °" },
+            { sym: "g", desc: "Gravitational acceleration (9.8)", unit: "m/s²" }
+          ]
+        }
+      ],
+      examples: [
+        {
+          tier: "beginner",
+          title: "Horizontal Launch Range",
+          prompt: "A ball rolls off a 20 m high table horizontally at v₀ = 6.0 m/s. How far from the base of the table does it land? (Use g = 10 m/s²)",
+          steps: [
+            "Vertical motion finds flight time: y = ½gt² ⇒ 20 = ½(10)t² ⇒ t² = 4 ⇒ t = 2.0 s.",
+            "Horizontal motion has aₓ = 0: x = v₀ₓ·t = (6.0 m/s)(2.0 s) = 12 m."
+          ],
+          teacherNote: "Time is the only bridge between x and y. Always solve the vertical side first to grab t, then plug it into horizontal."
+        },
+        {
+          tier: "intermediate",
+          title: "Time-Dependent Acceleration",
+          prompt: "A particle starts from rest at x = 0 with acceleration a(t) = 6t − 2 (m/s²). Find its velocity and position at t = 2.0 s.",
+          steps: [
+            "Integrate a(t) to get v(t): v(t) = ∫(6t − 2)dt = 3t² − 2t + v₀. Since v₀ = 0, v(2) = 3(4) − 2(2) = 8.0 m/s.",
+            "Integrate v(t) to get x(t): x(t) = ∫(3t² − 2t)dt = t³ − t² + x₀. Since x₀ = 0, x(2) = 8 − 4 = 4.0 m."
+          ],
+          teacherNote: "Don't forget the integration constants (+v₀ and +x₀)! Even if they're zero here, AP graders love catching students who skip checking initial conditions."
+        },
+        {
+          tier: "expert",
+          title: "AP FRQ Style: Linear Air Drag",
+          prompt: "An object of mass m falls from rest subject to resistive force F = −bv. Derive an expression for its velocity v(t) in terms of m, b, g, and t.",
+          steps: [
+            "Newton's 2nd law (down positive): m(dv/dt) = mg − bv ⇒ dv/(mg − bv) = dt/m.",
+            "Integrate both sides from (0,0) to (t,v): −(1/b) ln[(mg − bv)/(mg)] = t/m.",
+            "Exponentiate and solve for v(t): v(t) = (mg/b)(1 − e^(−bt/m)). Notice as t → ∞, v → mg/b (terminal velocity)."
+          ],
+          teacherNote: "Always do a sanity check at t = 0 (v should be 0) and t → ∞ (v should hit mg/b, where drag balances weight). That takes 3 seconds and catches sign errors."
+        }
+      ],
+      mcqs: [
+        {
+          q: "An object moves with velocity v(t) = 4 − 2t (m/s). Over the interval t = 0 to t = 4 s, what is its total displacement vs. total distance?",
+          options: [
+            "Displacement = 0 m, Distance = 8 m",
+            "Displacement = 8 m, Distance = 8 m",
+            "Displacement = 0 m, Distance = 0 m",
+            "Displacement = −8 m, Distance = 8 m"
+          ],
+          answer: 0,
+          explain: "The velocity crosses zero at t = 2 s. From 0→2 s it moves +4 m; from 2→4 s it moves −4 m. Net displacement is 0 m, while total distance is |+4| + |−4| = 8 m.",
+          teacherNote: "If a problem asks for 'distance', always hunt for where v(t) = 0 first—that's where the object turns around."
+        },
+        {
+          q: "A projectile is launched at angle θ above level ground. At the very top of its trajectory, which is true?",
+          options: [
+            "Both velocity and acceleration are zero.",
+            "Velocity is zero, acceleration is g downward.",
+            "Speed is v₀ cos θ, acceleration is g downward.",
+            "Speed is v₀ sin θ, acceleration is zero."
+          ],
+          answer: 2,
+          explain: "At the peak, vᵧ = 0, but vₓ = v₀ cos θ stays constant. Gravity never turns off, so acceleration is still g downward.",
+          teacherNote: "Classic trap! 'Stops' at the top only means stops going UP—it's still moving sideways, and gravity never takes a break."
+        },
+        {
+          q: "If the launch speed v₀ of a projectile is doubled at the same angle θ on level ground, its range R becomes:",
+          options: ["2R", "4R", "√2 R", "Unchanged"],
+          answer: 1,
+          explain: "Since R = (v₀² sin 2θ)/g, range scales with v₀². Doubling v₀ multiplies the range by 2² = 4.",
+          teacherNote: "Proportionality shortcut: whenever a formula has a squared variable like v₀², doubling it quadruples the output."
+        }
+      ],
+      links: [
+        { label: "Khan Academy: AP Physics C Kinematics", url: "https://www.khanacademy.org/science/ap-physics-c-mechanics" },
+        { label: "AP Central: C-Mechanics Past FRQs", url: "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam/past-exam-questions" }
+      ]
+    },
+
+    {
+      id: "m2",
+      track: "mech",
+      number: 2,
+      title: "Force & Translational Dynamics",
+      weight: "20%–25% Exam Weight",
+      intuition: [
+        "Always draw a Free-Body Diagram (FBD) first and align one axis with the acceleration vector.",
+        "Normal force Fₙ is NOT always mg—it adjusts to prevent surfaces from passing through each other (e.g., Fₙ = mg cos θ on an incline).",
+        "Static friction is an inequality (fₛ ≤ μₛFₙ) that matches whatever force is needed to prevent slipping, up to its max."
+      ],
+      calculus:
+        "Newton's 2nd law is most generally ΣF = dp/dt = d(mv)/dt. On inclined planes, decompose mg into mg sin θ (down-slope) and mg cos θ (into-slope). For circular motion, set the net inward force equal to mv²/r.",
+      formulas: [
+        {
+          label: "Newton's Second Law",
+          expr: "ΣF = ma = dp/dt",
+          vars: [
+            { sym: "ΣF", desc: "Net vector force on system", unit: "N" },
+            { sym: "m", desc: "Mass", unit: "kg" },
+            { sym: "p", desc: "Linear momentum (mv)", unit: "kg·m/s" }
+          ]
+        },
+        {
+          label: "Friction Force",
+          expr: "fₖ = μₖFₙ ,  fₛ ≤ μₛFₙ",
+          vars: [
+            { sym: "μₖ", desc: "Coefficient of kinetic friction", unit: "unitless" },
+            { sym: "Fₙ", desc: "Normal force perpendicular to surface", unit: "N" }
+          ]
+        },
+        {
+          label: "Centripetal Force",
+          expr: "ΣFᶜ = mv² / r = mω²r",
+          vars: [
+            { sym: "r", desc: "Radius of circular path", unit: "m" },
+            { sym: "ω", desc: "Angular speed", unit: "rad/s" }
+          ]
+        }
+      ],
+      examples: [
+        {
+          tier: "beginner",
+          title: "Block on a Frictionless Incline",
+          prompt: "A 5.0 kg block slides down a frictionless 30° incline. Find its acceleration (g = 10 m/s²).",
+          steps: [
+            "Resolve gravity along the slope: F∥ = mg sin θ = (5)(10)(0.5) = 25 N.",
+            "Apply ΣF = ma: a = F∥/m = g sin θ = 5.0 m/s² (independent of mass)."
+          ],
+          teacherNote: "Memory hook: 'mg sin θ SLIDES down the slope' (both start with S). Normal force gets the cos θ."
+        },
+        {
+          tier: "intermediate",
+          title: "Incline with Kinetic Friction",
+          prompt: "A block slides down a 37° incline (sin 37° = 0.6, cos 37° = 0.8) with μₖ = 0.25. Find its acceleration.",
+          steps: [
+            "Perpendicular to slope: Fₙ = mg cos θ.",
+            "Along slope: mg sin θ − μₖmg cos θ = ma ⇒ a = g(sin 37° − μₖ cos 37°) = 10(0.6 − 0.25×0.8) = 4.0 m/s²."
+          ],
+          teacherNote: "Notice mass m cancels completely—heavy and light blocks slide at the same rate if μₖ is the same."
+        },
+        {
+          tier: "expert",
+          title: "AP FRQ Style: Conical Pendulum",
+          prompt: "A mass m hangs from a string of length L and moves in a horizontal circle of constant angle θ from the vertical. Derive the period T in terms of L, θ, and g.",
+          steps: [
+            "Vertical balance: T_s cos θ = mg ⇒ T_s = mg / cos θ.",
+            "Horizontal centripetal force: T_s sin θ = m(4π²/T²)r, where r = L sin θ.",
+            "Substitute T_s and r: (mg tan θ) = m(4π²/T²)(L sin θ) ⇒ sin θ cancels ⇒ T = 2π√(L cos θ / g)."
+          ],
+          teacherNote: "The #1 mistake here is writing r = L instead of r = L sin θ. Always measure r horizontally from the center of the circle!"
+        }
+      ],
+      mcqs: [
+        {
+          q: "A car rounds a flat curve of radius R at maximum speed v without slipping. If the curve radius is doubled to 2R with the same tires, the new max speed is:",
+          options: ["v", "√2 v", "2v", "4v"],
+          answer: 1,
+          explain: "Static friction provides centripetal force: μₛmg = mv²/R ⇒ v = √(μₛgR). Doubling R increases v by √2.",
+          teacherNote: "Again, mass cancels! A truck and a sports car with identical tires have the exact same max cornering speed."
+        },
+        {
+          q: "A block of mass m rests on a rough incline angled at θ without sliding. The magnitude of the static friction force is:",
+          options: ["μₛmg cos θ", "μₛmg sin θ", "mg sin θ", "mg cos θ"],
+          answer: 2,
+          explain: "Because the block is at rest (a = 0), static friction exactly balances the downhill component of gravity: fₛ = mg sin θ.",
+          teacherNote: "Huge exam trap: static friction is ONLY equal to μₛFₙ right when it's about to slip. While resting calmly, it only pushes as hard as needed."
+        },
+        {
+          q: "In an elevator accelerating upward at a, a scale under a person of mass m reads:",
+          options: ["mg", "m(g − a)", "m(g + a)", "ma"],
+          answer: 2,
+          explain: "Fₙ − mg = ma ⇒ Fₙ = m(g + a). The scale reads the normal force Fₙ.",
+          teacherNote: "Think physically: when an elevator starts going up, you feel momentarily heavier—so the scale reading must be greater than mg."
+        }
+      ],
+      links: [
+        { label: "Physics Classroom: Forces & FBDs", url: "https://www.physicsclassroom.com/class/newtlaws" },
+        { label: "AP Central: C-Mechanics FRQs", url: "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam/past-exam-questions" }
+      ]
+    },
+
+    {
+      id: "m3",
+      track: "mech",
+      number: 3,
+      title: "Work, Energy & Power",
+      weight: "15%–25% Exam Weight",
+      intuition: [
+        "Energy is a scalar—never worry about 2D vector components unless computing the dot product W = F · dr.",
+        "If only conservative forces (gravity, ideal springs) act, total mechanical energy E = K + U stays constant.",
+        "Potential energy wells tell you equilibrium: stable equilibrium at a minimum of U(x), unstable at a maximum."
+      ],
+      calculus:
+        "For variable forces, W = ∫Fₓ dx. Going backwards, conservative force is the negative derivative of potential energy: Fₓ = −dU/dx. Power is P = dW/dt = F · v.",
+      formulas: [
+        {
+          label: "Work Integral",
+          expr: "W = ∫ F · dr = ΔK",
+          vars: [
+            { sym: "W", desc: "Net work done", unit: "J (N·m)" },
+            { sym: "K", desc: "Kinetic energy (½mv²)", unit: "J" }
+          ]
+        },
+        {
+          label: "Force from Potential Energy",
+          expr: "Fₓ = −dU/dx",
+          vars: [
+            { sym: "U", desc: "Potential energy function", unit: "J" },
+            { sym: "Fₓ", desc: "Conservative force component", unit: "N" }
+          ]
+        },
+        {
+          label: "Instantaneous Power",
+          expr: "P = dW/dt = F · v",
+          vars: [
+            { sym: "P", desc: "Rate of energy transfer", unit: "W (J/s)" },
+            { sym: "v", desc: "Instantaneous velocity", unit: "m/s" }
+          ]
+        }
+      ],
+      examples: [
+        {
+          tier: "beginner",
+          title: "Spring Launch Speed",
+          prompt: "A 2.0 kg block compresses a spring (k = 200 N/m) by 0.20 m on a frictionless table. Find its launch speed.",
+          steps: [
+            "Elastic PE converts to KE: ½kx² = ½mv² ⇒ v = x√(k/m).",
+            "v = 0.20√(200/2) = 0.20 × 10 = 2.0 m/s."
+          ],
+          teacherNote: "Because the ½ cancels from both sides right away, v = x√(k/m) is a clean mental-math shortcut."
+        },
+        {
+          tier: "intermediate",
+          title: "Variable Force Integral",
+          prompt: "A force F(x) = 3x² + 2 (N) acts along the x-axis from x = 0 to x = 2 m. Find the work done.",
+          steps: [
+            "Set up the definite integral: W = ∫₀² (3x² + 2) dx.",
+            "Evaluate: [x³ + 2x]₀² = (8 + 4) − 0 = 12 J."
+          ],
+          teacherNote: "Whenever force is written as a function of x, don't plug in average force—just integrate directly."
+        },
+        {
+          tier: "expert",
+          title: "AP FRQ Style: Potential Energy Well",
+          prompt: "A particle has potential energy U(x) = α/x² − β/x (with α, β > 0). Find the equilibrium position x₀ and determine if it is stable.",
+          steps: [
+            "Set F(x) = −dU/dx = 0: dU/dx = −2α/x³ + β/x² = 0 ⇒ x₀ = 2α/β.",
+            "Check concavity: d²U/dx² = 6α/x⁴ − 2β/x³. At x₀ = 2α/β, d²U/dx² = β⁴/(8α³) > 0, so it is a local minimum (stable equilibrium)."
+          ],
+          teacherNote: "Picture U(x) as a physical roller-coaster track: a marble sits stably at the bottom of a valley (minimum) and rolls off a hilltop (maximum)."
+        }
+      ],
+      mcqs: [
+        {
+          q: "A particle's potential energy curve has a local maximum at x = x₁. At x = x₁, the force on the particle is:",
+          options: ["Positive", "Negative", "Zero and unstable equilibrium", "Zero and stable equilibrium"],
+          answer: 2,
+          explain: "Slope dU/dx = 0 means F = 0. A local maximum means any small displacement pushes the particle further away (unstable).",
+          teacherNote: "Zero slope = zero force. Hilltop = unstable equilibrium."
+        },
+        {
+          q: "If you double the speed of a moving car, the minimum stopping distance with constant braking force becomes:",
+          options: ["2× larger", "4× larger", "√2× larger", "Same"],
+          answer: 1,
+          explain: "Work–energy theorem: F·d = ½mv². Since d ∝ v², doubling v requires 4× the distance.",
+          teacherNote: "This is why speeding is so dangerous—kinetic energy grows with v², so stopping distance quadruples every time speed doubles."
+        }
+      ],
+      links: [
+        { label: "Khan Academy: Work & Energy", url: "https://www.khanacademy.org/science/ap-physics-c-mechanics" }
+      ]
+    },
+
+    {
+      id: "m4",
+      track: "mech",
+      number: 4,
+      title: "Linear Momentum",
+      weight: "10%–20% Exam Weight",
+      intuition: [
+        "Total momentum p is conserved in ANY collision when net external force is zero—even when kinetic energy is lost.",
+        "Impulse J is the area under an F–t curve and equals the change in momentum Δp.",
+        "Center of mass velocity v_cm never changes during an internal collision or explosion."
+      ],
+      calculus:
+        "Use J = ∫F(t) dt = Δp when force varies with time (like a bat hitting a ball). Center of mass of a continuous rod is x_cm = (1/M)∫x dm.",
+      formulas: [
+        {
+          label: "Impulse–Momentum Theorem",
+          expr: "J = ∫ F(t) dt = Δp = p_f − p_i",
+          vars: [
+            { sym: "J", desc: "Impulse", unit: "N·s or kg·m/s" },
+            { sym: "p", desc: "Momentum (mv)", unit: "kg·m/s" }
+          ]
+        },
+        {
+          label: "Center of Mass",
+          expr: "x_cm = (1/M) ∫ x dm",
+          vars: [
+            { sym: "M", desc: "Total system mass", unit: "kg" },
+            { sym: "dm", desc: "Differential mass element (λ dx)", unit: "kg" }
+          ]
+        }
+      ],
+      examples: [
+        {
+          tier: "beginner",
+          title: "Perfectly Inelastic Collision",
+          prompt: "A 2 kg cart moving at +6 m/s sticks to a stationary 4 kg cart. Find their final velocity.",
+          steps: [
+            "Conserve momentum: (2)(6) + (4)(0) = (2 + 4)v_f.",
+            "Solve: v_f = 12 / 6 = +2.0 m/s."
+          ],
+          teacherNote: "When objects stick together, momentum is conserved, but kinetic energy is ALWAYS lost (some turns into heat and sound)."
+        },
+        {
+          tier: "intermediate",
+          title: "Time-Varying Impulse",
+          prompt: "A force F(t) = 12t − 3t² (N) acts on a 2 kg object from t = 0 to t = 4 s. Find Δv.",
+          steps: [
+            "Integrate to get impulse: J = ∫₀⁴ (12t − 3t²) dt = [6t² − t³]₀⁴ = 96 − 64 = 32 N·s.",
+            "Δv = J/m = 32 / 2 = 16 m/s."
+          ],
+          teacherNote: "Watch the units: integrate F(t) over time to get impulse J, then divide by mass m to get Δv."
+        },
+        {
+          tier: "expert",
+          title: "AP FRQ Style: Non-Uniform Rod CM",
+          prompt: "A rod of length L has linear mass density λ(x) = cx (from x = 0 to L). Derive its center of mass x_cm in terms of L.",
+          steps: [
+            "Total mass: M = ∫₀ᴸ cx dx = ½cL².",
+            "First moment: ∫₀ᴸ x(cx) dx = ⅓cL³.",
+            "Divide: x_cm = (⅓cL³) / (½cL²) = (2/3)L."
+          ],
+          teacherNote: "Intuition check: since density increases toward x = L, the heavy end is on the right—so x_cm must be greater than L/2. Getting 2L/3 makes total sense!"
+        }
+      ],
+      mcqs: [
+        {
+          q: "A ball bounces straight back off a wall at the same speed v it hit with. The magnitude of the impulse on the ball is:",
+          options: ["0", "½mv", "mv", "2mv"],
+          answer: 3,
+          explain: "Momentum reverses sign: Δp = p_f − p_i = mv − (−mv) = 2mv.",
+          teacherNote: "Momentum is a vector! Reversing direction doubles the change compared to just stopping."
+        },
+        {
+          q: "In a perfectly elastic 1D collision between two identical masses (m₁ = m₂), where m₂ is initially at rest:",
+          options: [
+            "They stick together and move at v₁/2.",
+            "m₁ stops completely and m₂ leaves at v₁.",
+            "Both bounce backwards.",
+            "Kinetic energy is cut in half."
+          ],
+          answer: 1,
+          explain: "Conserving both p and K for equal masses results in a complete velocity swap.",
+          teacherNote: "Picture a Newton's Cradle or a dead-center pool shot—same mass, elastic hit = instant velocity swap."
+        }
+      ],
+      links: [
+        { label: "Physics Classroom: Momentum", url: "https://www.physicsclassroom.com/class/momentum" }
+      ]
+    },
+
+    {
+      id: "m5",
+      track: "mech",
+      number: 5,
+      title: "Torque & Rotational Dynamics",
+      weight: "10%–15% Exam Weight",
+      intuition: [
+        "Torque τ = r × F = rF sin θ is the rotational twin of force; only the perpendicular component of F creates torque.",
+        "Rotational inertia I measures how far mass sits from the pivot—doubling distance r quadruples I (I ∝ mr²).",
+        "Static equilibrium requires BOTH ΣF = 0 AND Στ = 0 about any chosen pivot."
+      ],
+      calculus:
+        "Memorize key moments of inertia (hoop MR², disk ½MR², solid sphere ⅖MR², rod about center 1/12 ML², rod about end ⅓ML²). Use the parallel-axis theorem I = I_cm + Md² to shift pivots fast.",
+      formulas: [
+        {
+          label: "Torque & Newton's 2nd Law (Rot)",
+          expr: "τ = r × F ,  Στ = Iα",
+          vars: [
+            { sym: "τ", desc: "Torque", unit: "N·m" },
+            { sym: "I", desc: "Rotational inertia", unit: "kg·m²" },
+            { sym: "α", desc: "Angular acceleration", unit: "rad/s²" }
+          ]
+        },
+        {
+          label: "Parallel-Axis Theorem",
+          expr: "I = I_cm + Md²",
+          vars: [
+            { sym: "I_cm", desc: "Inertia through center of mass", unit: "kg·m²" },
+            { sym: "d", desc: "Distance between parallel axes", unit: "m" }
+          ]
+        }
+      ],
+      examples: [
+        {
+          tier: "beginner",
+          title: "Seesaw Balance",
+          prompt: "A 40 kg child sits 2.0 m left of a seesaw pivot. How far right must a 50 kg child sit to balance?",
+          steps: [
+            "Balance torques: m₁gd₁ = m₂gd₂ ⇒ (40)(2.0) = (50)d₂.",
+            "d₂ = 80 / 50 = 1.6 m."
+          ],
+          teacherNote: "Heavier kid sits closer to the pivot. Always sanity-check that d₂ < d₁ here."
+        },
+        {
+          tier: "intermediate",
+          title: "Heavy Pulley System",
+          prompt: "A mass m hangs from a string wrapped around a solid disk pulley (mass M, radius R). Find the downward acceleration a.",
+          steps: [
+            "Block: mg − T = ma. Pulley: TR = Iα = (½MR²)(a/R) ⇒ T = ½Ma.",
+            "Substitute T: mg − ½Ma = ma ⇒ a = mg / (m + ½M)."
+          ],
+          teacherNote: "Cheat code: the pulley just adds ½M of 'effective inertia' to the denominator! Check that if M = 0, a = g."
+        },
+        {
+          tier: "expert",
+          title: "AP FRQ Style: Inertia Integral of a Rod",
+          prompt: "Derive the rotational inertia of a uniform rod of mass M and length L rotated about one end.",
+          steps: [
+            "Use I = ∫₀ᴸ r² dm with dm = (M/L) dr.",
+            "I = (M/L) ∫₀ᴸ r² dr = (M/L)(L³/3) = ⅓ML²."
+          ],
+          teacherNote: "Compare with a rod pivoted at its center (1/12 ML²). By parallel axis theorem: 1/12 + (1/2)² = 1/12 + 3/12 = ⅓!"
+        }
+      ],
+      mcqs: [
+        {
+          q: "A solid disk and a hollow hoop of equal mass M and radius R experience the same torque τ. Which has the larger angular acceleration α?",
+          options: ["Hollow hoop", "Solid disk", "Both equal", "Depends on mass"],
+          answer: 1,
+          explain: "α = τ/I. The solid disk (I = ½MR²) has half the inertia of the hoop (I = MR²), so it accelerates twice as fast.",
+          teacherNote: "Mass near the rim is harder to spin—that's why the hoop loses to the disk every time."
+        }
+      ],
+      links: [
+        { label: "Khan Academy: Rotational Dynamics", url: "https://www.khanacademy.org/science/ap-physics-c-mechanics" }
+      ]
+    },
+
+    {
+      id: "m6",
+      track: "mech",
+      number: 6,
+      title: "Energy & Momentum of Rotating Systems",
+      weight: "10%–15% Exam Weight",
+      intuition: [
+        "Rolling without slipping links linear and angular motion via v_cm = ωR and a_cm = αR.",
+        "In a rolling race down an incline, the object with the SMALLEST c in I = cMR² wins because more energy goes into translational speed.",
+        "Angular momentum L is conserved when net external torque is zero (classic ice-skater spin)."
+      ],
+      calculus:
+        "Total kinetic energy of a rolling body is K = ½mv² + ½Iω². When ω increases as I drops (skater pulls arms in), L stays constant while K INCREASES (work done by muscles).",
+      formulas: [
+        {
+          label: "Total Rolling Kinetic Energy",
+          expr: "K = ½mv² + ½Iω²",
+          vars: [
+            { sym: "v", desc: "Center-of-mass speed", unit: "m/s" },
+            { sym: "ω", desc: "Angular velocity (v/R)", unit: "rad/s" }
+          ]
+        },
+        {
+          label: "Angular Momentum",
+          expr: "L = Iω = r × p",
+          vars: [
+            { sym: "L", desc: "Angular momentum", unit: "kg·m²/s" },
+            { sym: "p", desc: "Linear momentum", unit: "kg·m/s" }
+          ]
+        }
+      ],
+      examples: [
+        {
+          tier: "beginner",
+          title: "Ice Skater Spin",
+          prompt: "A skater with I₁ = 4.0 kg·m² spins at ω₁ = 2.0 rad/s and pulls arms in to I₂ = 1.0 kg·m². Find ω₂.",
+          steps: [
+            "Conserve L: I₁ω₁ = I₂ω₂ ⇒ (4.0)(2.0) = (1.0)ω₂ ⇒ ω₂ = 8.0 rad/s."
+          ],
+          teacherNote: "Bonus fact for MCQs: L stays constant, but kinetic energy K QUADRUPLES because the skater does internal work pulling their arms in."
+        },
+        {
+          tier: "intermediate",
+          title: "Rolling Solid Sphere Speed",
+          prompt: "A solid sphere (I = ⅖MR²) rolls without slipping from height h. Find v at the bottom.",
+          steps: [
+            "Mgh = ½Mv² + ½(⅖MR²)(v/R)² = (½ + ⅕)Mv² = (7/10)Mv².",
+            "Solve: v = √(10gh/7)."
+          ],
+          teacherNote: "Notice both M and R cancel! A marble and a bowling ball roll down at the exact same speed."
+        },
+        {
+          tier: "expert",
+          title: "AP FRQ Style: Bullet Hits Hanging Rod",
+          prompt: "A bullet of mass m moving at v₀ embeds in the bottom of a hanging uniform rod (mass M, length L). Find ω immediately after impact.",
+          steps: [
+            "Angular momentum about the pivot is conserved: L_i = mv₀L.",
+            "Final inertia about pivot: I_f = ⅓ML² + mL².",
+            "Solve: ω = (mv₀L) / (⅓ML² + mL²) = mv₀ / [(⅓M + m)L]."
+          ],
+          teacherNote: "Linear momentum is NOT conserved here because the pivot pushes on the rod. Always conserve L about the pivot instead!"
+        }
+      ],
+      mcqs: [
+        {
+          q: "A solid sphere (⅖MR²), solid cylinder (½MR²), and hollow hoop (MR²) roll down an incline without slipping. What is the finishing order?",
+          options: [
+            "Hoop, Cylinder, Sphere",
+            "Sphere, Cylinder, Hoop",
+            "All tie",
+            "Cylinder, Sphere, Hoop"
+          ],
+          answer: 1,
+          explain: "Smaller c in I = cMR² means less energy trapped in rotation, so Sphere (0.4) > Cylinder (0.5) > Hoop (1.0).",
+          teacherNote: "Try it in the Interactive Lab tab—drag the ramp angle and watch the sphere pull ahead!"
+        }
+      ],
+      links: [
+        { label: "AP Central: C-Mechanics FRQs", url: "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam/past-exam-questions" }
+      ]
+    },
+
+    {
+      id: "m7",
+      track: "mech",
+      number: 7,
+      title: "Oscillations (SHM)",
+      weight: "10%–15% Exam Weight",
+      intuition: [
+        "SHM happens whenever a restoring force is proportional to displacement: a = −ω²x.",
+        "Period T is completely independent of amplitude A for both ideal springs and small-angle pendulums.",
+        "Speed is maximum at equilibrium (x = 0); acceleration is maximum at the turning points (x = ±A)."
+      ],
+      calculus:
+        "Recognize the SHM differential equation d²x/dt² + ω²x = 0. Whatever positive constant multiplies x is ω²! Thus T = 2π/ω immediately.",
+      formulas: [
+        {
+          label: "SHM Differential Equation",
+          expr: "d²x/dt² = −ω²x",
+          vars: [
+            { sym: "ω", desc: "Angular frequency (2πf)", unit: "rad/s" },
+            { sym: "x", desc: "Displacement from equilibrium", unit: "m" }
+          ]
+        },
+        {
+          label: "Mass-Spring & Simple Pendulum Period",
+          expr: "T_s = 2π√(m/k) ,  T_p = 2π√(L/g)",
+          vars: [
+            { sym: "k", desc: "Spring constant", unit: "N/m" },
+            { sym: "L", desc: "Pendulum length", unit: "m" }
+          ]
+        }
+      ],
+      examples: [
+        {
+          tier: "beginner",
+          title: "Spring Frequency",
+          prompt: "A 0.5 kg mass oscillates on a spring with k = 50 N/m. Find ω and T.",
+          steps: [
+            "ω = √(k/m) = √(50/0.5) = √100 = 10 rad/s.",
+            "T = 2π/ω = 2π/10 ≈ 0.63 s."
+          ],
+          teacherNote: "Quick check: stiff spring (big k) = fast oscillation (small T). Heavy mass (big m) = sluggish oscillation (big T)."
+        },
+        {
+          tier: "intermediate",
+          title: "Max Speed from Amplitude",
+          prompt: "If the mass-spring system above has amplitude A = 0.15 m, find v_max and a_max.",
+          steps: [
+            "v_max = Aω = (0.15)(10) = 1.5 m/s.",
+            "a_max = Aω² = (0.15)(100) = 15 m/s²."
+          ],
+          teacherNote: "v_max happens at the middle (x = 0); a_max happens at the extremes (x = ±A) where the spring is stretched the most."
+        },
+        {
+          tier: "expert",
+          title: "AP FRQ Style: Physical Pendulum Rod",
+          prompt: "Derive the small-angle period T of a uniform rod (mass M, length L) pivoted at one end.",
+          steps: [
+            "Torque: τ = −Mg(L/2) sin θ ≈ −(MgL/2)θ = Iα with I = ⅓ML².",
+            "Divide by I: d²θ/dt² = −(3g/2L)θ ⇒ ω = √(3g/2L).",
+            "Period: T = 2π√(2L/3g)."
+          ],
+          teacherNote: "Notice this is the same as a simple pendulum of effective length 2L/3—faster than a point mass at the end!"
+        }
+      ],
+      mcqs: [
+        {
+          q: "To double the period of a simple pendulum, you should multiply its length L by:",
+          options: ["2", "4", "½", "√2"],
+          answer: 1,
+          explain: "Since T ∝ √L, quadrupling L doubles the period.",
+          teacherNote: "And notice mass doesn't even show up in T = 2π√(L/g)!"
+        }
+      ],
+      links: [
+        { label: "Khan Academy: Oscillations", url: "https://www.khanacademy.org/science/ap-physics-c-mechanics" }
+      ]
+    },
+
+    // ==================== E & M (Units 8–13) ====================
+    {
+      id: "e1",
+      track: "em",
+      number: 8,
+      title: "Charges, Fields & Gauss's Law",
+      weight: "15%–25% Exam Weight",
+      intuition: [
+        "Electric field lines start on + charges, end on − charges, and never cross.",
+        "Gauss's Law is the ultimate shortcut whenever you have spherical, cylindrical, or planar symmetry.",
+        "Inside any conductor in electrostatic equilibrium, E = 0 and all excess charge sits on the outer surface."
+      ],
+      calculus:
+        "Use Gauss's Law ∮ E·dA = Q_enc/ε₀ whenever E is constant over a Gaussian surface (sphere, cylinder, pillbox). Use direct integration E = ∫(k dq/r²) r̂ only for asymmetric rods/rings/arcs.",
+      formulas: [
+        {
+          label: "Coulomb's Law & Field",
+          expr: "E = (1/4πε₀) q/r² = kq/r²",
+          vars: [
+            { sym: "k", desc: "Coulomb constant (8.99×10⁹)", unit: "N·m²/C²" },
+            { sym: "ε₀", desc: "Permittivity of free space (8.85×10⁻¹²)", unit: "C²/(N·m²)" }
+          ]
+        },
+        {
+          label: "Gauss's Law",
+          expr: "Φ_E = ∮ E · dA = Q_enc / ε₀",
+          vars: [
+            { sym: "Φ_E", desc: "Electric flux through closed surface", unit: "N·m²/C" },
+            { sym: "Q_enc", desc: "Net charge enclosed inside surface", unit: "C" }
+          ]
+        }
+      ],
+      examples: [
+        {
+          tier: "beginner",
+          title: "Field of a Point Charge",
+          prompt: "Find the magnitude of E at r = 0.30 m from a +2.0 nC point charge.",
+          steps: [
+            "E = kq/r² = (9×10⁹)(2×10⁻⁹) / (0.30)² = 18 / 0.09 = 200 N/C."
+          ],
+          teacherNote: "Watch the powers of 10: 10⁹ × 10⁻⁹ cancels cleanly to 1—always check that first!"
+        },
+        {
+          tier: "intermediate",
+          title: "Gauss's Law: Infinite Line Charge",
+          prompt: "Use Gauss's Law to find E at distance r from an infinite wire with linear charge density λ.",
+          steps: [
+            "Choose a coaxial cylinder of radius r and length L: Φ = E(2πrL).",
+            "Q_enc = λL ⇒ E(2πrL) = λL/ε₀ ⇒ E = λ / (2πε₀r)."
+          ],
+          teacherNote: "Notice the L always cancels. For a point charge E ∝ 1/r², for a line E ∝ 1/r, and for a sheet E is constant."
+        },
+        {
+          tier: "expert",
+          title: "AP FRQ Style: Non-Uniform Sphere",
+          prompt: "An insulating sphere of radius R has volume charge density ρ(r) = br. Find E(r) for r < R.",
+          steps: [
+            "Enclose sphere of radius r: Q_enc = ∫₀ʳ (br')(4πr'² dr') = πbr⁴.",
+            "Gauss's Law: E(4πr²) = πbr⁴ / ε₀ ⇒ E(r) = br² / (4ε₀)."
+          ],
+          teacherNote: "Never pull a non-constant ρ(r) outside the integral! Use the spherical shell volume element dV = 4πr² dr."
+        }
+      ],
+      mcqs: [
+        {
+          q: "A hollow conducting shell carries net charge +Q. A point charge −Q sits at its center. The electric field outside the shell is:",
+          options: ["Zero", "kQ/r² outward", "kQ/r² inward", "2kQ/r² outward"],
+          answer: 0,
+          explain: "Total enclosed charge outside the shell is Q_enc = (+Q) + (−Q) = 0, so by Gauss's Law E = 0.",
+          teacherNote: "Gauss's Law only cares about the SUM of charges inside the bubble—doesn't matter how they're arranged."
+        }
+      ],
+      links: [
+        { label: "AP Central: C-E&M Past FRQs", url: "https://apcentral.collegeboard.org/courses/ap-physics-c-electricity-and-magnetism/exam/past-exam-questions" }
+      ]
+    },
+
+    {
+      id: "e2",
+      track: "em",
+      number: 9,
+      title: "Electric Potential",
+      weight: "10%–20% Exam Weight",
+      intuition: [
+        "Potential V is a scalar—simply add contributions algebraically (with + or − signs) without any vector components!",
+        "Electric field E always points DOWNHILL in potential (from high V to low V) and is perpendicular to equipotential lines.",
+        "Conductors in equilibrium are equipotential volumes (same V everywhere inside and on the surface)."
+      ],
+      calculus:
+        "V and E mirror U and F: ΔV = −∫ E·dr and Eₓ = −∂V/∂x. Moving a charge q across ΔV changes its potential energy by ΔU = qΔV.",
+      formulas: [
+        {
+          label: "Potential from Field",
+          expr: "ΔV = −∫ E · dr ,  Eₓ = −dV/dx",
+          vars: [
+            { sym: "V", desc: "Electric potential (voltage)", unit: "V (J/C)" },
+            { sym: "E", desc: "Electric field", unit: "V/m or N/C" }
+          ]
+        },
+        {
+          label: "Point Charge Potential",
+          expr: "V = kq / r",
+          vars: [
+            { sym: "q", desc: "Signed charge", unit: "C" },
+            { sym: "r", desc: "Distance from charge", unit: "m" }
+          ]
+        }
+      ],
+      examples: [
+        {
+          tier: "beginner",
+          title: "Energy to Accelerate a Proton",
+          prompt: "A proton (charge e) accelerates from rest through ΔV = 500 V. Find its kinetic energy in eV and Joules.",
+          steps: [
+            "ΔK = eΔV = 500 eV.",
+            "In Joules: 500 × (1.6×10⁻¹⁹ J) = 8.0×10⁻¹⁷ J."
+          ],
+          teacherNote: "eV is just a shortcut unit: 1 electron or proton pushed through 1 volt gains exactly 1 eV of kinetic energy."
+        },
+        {
+          tier: "intermediate",
+          title: "Field from Potential Function",
+          prompt: "In a region V(x) = 3x² − 4x (volts). Find Eₓ at x = 2 m.",
+          steps: [
+            "Eₓ = −dV/dx = −(6x − 4) = 4 − 6x.",
+            "At x = 2 m: Eₓ = 4 − 12 = −8 V/m."
+          ],
+          teacherNote: "Don't drop the minus sign! E always points toward LOWER potential."
+        },
+        {
+          tier: "expert",
+          title: "AP FRQ Style: Potential on Axis of Ring",
+          prompt: "A uniform ring (radius R, charge Q) lies in the yz-plane. Derive V(x) and then Eₓ(x) along its axis.",
+          steps: [
+            "Every dq is at distance √(x² + R²), so V(x) = kQ / √(x² + R²).",
+            "Differentiate: Eₓ = −dV/dx = kQx / (x² + R²)^(3/2)."
+          ],
+          teacherNote: "Pro move: finding scalar V first and taking −dV/dx is way easier than integrating vector components of E directly."
+        }
+      ],
+      mcqs: [
+        {
+          q: "In a region of space, the electric potential V is constant at 50 V. The electric field E in that region is:",
+          options: ["50 N/C", "0", "Infinity", "Depends on charge"],
+          answer: 1,
+          explain: "E = −dV/dx. The derivative of any constant (50 V) is zero.",
+          teacherNote: "Same as terrain: a high flat plateau (50 m elevation) has zero slope (0 field)."
+        }
+      ],
+      links: [
+        { label: "Khan Academy: Electric Potential", url: "https://www.khanacademy.org/science/ap-physics-c-electricity-and-magnetism" }
+      ]
+    },
+
+    {
+      id: "e3",
+      track: "em",
+      number: 10,
+      title: "Conductors & Capacitors",
+      weight: "10%–15% Exam Weight",
+      intuition: [
+        "Capacitance C depends ONLY on geometry and dielectric constant κ—not on Q or V.",
+        "Inserting a dielectric (κ > 1) multiplies C by κ. If isolated (Q fixed), V drops to V/κ. If connected to a battery (V fixed), Q rises to κQ.",
+        "Series capacitors share Q (1/C_eq = Σ1/Cᵢ); parallel capacitors share V (C_eq = ΣCᵢ)."
+      ],
+      calculus:
+        "To derive C for any geometry: (1) assume +Q on inner plate, (2) find E using Gauss's Law, (3) integrate ΔV = −∫E·dr, (4) compute C = Q/ΔV.",
+      formulas: [
+        {
+          label: "Capacitance & Parallel Plate",
+          expr: "C = Q/V ,  C = κε₀A / d",
+          vars: [
+            { sym: "C", desc: "Capacitance", unit: "F (C/V)" },
+            { sym: "κ", desc: "Dielectric constant (≥ 1)", unit: "unitless" },
+            { sym: "d", desc: "Plate separation", unit: "m" }
+          ]
+        },
+        {
+          label: "Stored Energy",
+          expr: "U_C = ½CV² = ½QV = Q²/(2C)",
+          vars: [
+            { sym: "U_C", desc: "Electrostatic energy stored", unit: "J" }
+          ]
+        }
+      ],
+      examples: [
+        {
+          tier: "beginner",
+          title: "Stored Energy",
+          prompt: "A 10 µF capacitor is charged to 20 V. Find Q and stored energy U.",
+          steps: [
+            "Q = CV = (10×10⁻⁶)(20) = 2.0×10⁻⁴ C.",
+            "U = ½CV² = ½(10×10⁻⁶)(400) = 2.0×10⁻³ J."
+          ],
+          teacherNote: "Pick the right U formula: use ½CV² when V is known, Q²/(2C) when Q is fixed."
+        },
+        {
+          tier: "intermediate",
+          title: "Inserting a Dielectric (Isolated)",
+          prompt: "A charged, disconnected capacitor (U₀) has a slab of κ = 2 inserted. What happens to U?",
+          steps: [
+            "Q stays constant while C doubles (C = 2C₀).",
+            "U = Q²/(2C) = U₀/2 (energy decreases because the field pulls the slab inward)."
+          ],
+          teacherNote: "First question to ask on any dielectric problem: 'Is the battery still hooked up?' If NO, Q is frozen."
+        },
+        {
+          tier: "expert",
+          title: "AP FRQ Style: Cylindrical Capacitor",
+          prompt: "Derive C for two coaxial cylinders of length L and radii a < b.",
+          steps: [
+            "Gauss's Law between cylinders: E(r) = Q / (2πε₀Lr).",
+            "Integrate: ΔV = ∫ₐᵇ E dr = [Q / (2πε₀L)] ln(b/a).",
+            "Divide: C = Q/ΔV = 2πε₀L / ln(b/a)."
+          ],
+          teacherNote: "Q always cancels in the final step. If Q is still in your answer for C, go back and check your algebra!"
+        }
+      ],
+      mcqs: [
+        {
+          q: "Two identical capacitors C in series have an equivalent capacitance of:",
+          options: ["2C", "C", "C/2", "C/4"],
+          answer: 2,
+          explain: "1/C_eq = 1/C + 1/C = 2/C ⇒ C_eq = C/2.",
+          teacherNote: "Capacitor rules are the exact OPPOSITE of resistors—series makes C smaller, parallel makes C bigger."
+        }
+      ],
+      links: [
+        { label: "Physics Classroom: Capacitors", url: "https://www.physicsclassroom.com/class/circuits" }
+      ]
+    },
+
+    {
+      id: "e4",
+      track: "em",
+      number: 11,
+      title: "Electric Circuits (RC)",
+      weight: "15%–25% Exam Weight",
+      intuition: [
+        "At t = 0 (just closed), an uncharged capacitor acts like a SHORT CIRCUIT (bare wire, ΔV_C = 0).",
+        "At t → ∞ (steady state), a fully charged capacitor acts like an OPEN SWITCH (I = 0).",
+        "Time constant τ = RC is the time to reach 63% of max charge (charging) or fall to 37% (discharging)."
+      ],
+      calculus:
+        "Apply Kirchhoff's Loop Rule to write the 1st-order ODE: ε − q/C − R(dq/dt) = 0. Solving yields exponential decay/growth with time constant τ = RC.",
+      formulas: [
+        {
+          label: "RC Charging Equations",
+          expr: "q(t) = Cε(1 − e^(−t/RC)) ,  I(t) = (ε/R)e^(−t/RC)",
+          vars: [
+            { sym: "τ", desc: "Time constant RC", unit: "s" },
+            { sym: "ε", desc: "Battery EMF", unit: "V" }
+          ]
+        },
+        {
+          label: "Ohm's Law & Power",
+          expr: "V = IR ,  P = IV = I²R = V²/R",
+          vars: [
+            { sym: "I", desc: "Electric current (dq/dt)", unit: "A" },
+            { sym: "R", desc: "Resistance", unit: "Ω" }
+          ]
+        }
+      ],
+      examples: [
+        {
+          tier: "beginner",
+          title: "Time Constant",
+          prompt: "A 50 kΩ resistor charges a 20 µF capacitor. Find the time constant τ.",
+          steps: [
+            "τ = RC = (50×10³ Ω)(20×10⁻⁶ F) = 1.0 s."
+          ],
+          teacherNote: "Handy shortcut: kΩ × µF = ms (milliseconds). Here 50 × 20 = 1000 ms = 1.0 s!"
+        },
+        {
+          tier: "intermediate",
+          title: "Initial vs. Steady-State Current",
+          prompt: "A 12 V battery connects to a 4 Ω resistor in series with an uncharged capacitor. Find I at t = 0 and t = ∞.",
+          steps: [
+            "At t = 0, capacitor acts like a wire: I₀ = ε/R = 12/4 = 3.0 A.",
+            "At t = ∞, capacitor blocks current: I = 0 A."
+          ],
+          teacherNote: "Always redraw the circuit twice: once with C replaced by a plain wire (t=0), once with C erased (t=∞)."
+        },
+        {
+          tier: "expert",
+          title: "AP FRQ Style: Discharging RC ODE",
+          prompt: "A capacitor charged to V₀ discharges through R. Derive V_C(t) from Kirchhoff's loop rule.",
+          steps: [
+            "Loop rule: q/C + R(dq/dt) = 0 ⇒ dq/q = −dt/(RC).",
+            "Integrate from Q₀ to q: ln(q/Q₀) = −t/(RC) ⇒ q(t) = Q₀e^(−t/RC).",
+            "Divide by C: V_C(t) = V₀e^(−t/RC)."
+          ],
+          teacherNote: "Check your endpoints: at t = 0, V_C = V₀. As t → ∞, V_C → 0."
+        }
+      ],
+      mcqs: [
+        {
+          q: "In an RC circuit discharging from V₀, after 1 time constant t = RC, the voltage across the capacitor is approximately:",
+          options: ["0.63 V₀", "0.50 V₀", "0.37 V₀", "0.14 V₀"],
+          answer: 2,
+          explain: "e⁻¹ ≈ 0.368, so roughly 37% of the initial voltage remains.",
+          teacherNote: "Remember 63% charging, 37% discharging—they add up to 100%!"
+        }
+      ],
+      links: [
+        { label: "AP Central: C-E&M FRQs", url: "https://apcentral.collegeboard.org/courses/ap-physics-c-electricity-and-magnetism/exam/past-exam-questions" }
+      ]
+    },
+
+    {
+      id: "e5",
+      track: "em",
+      number: 12,
+      title: "Magnetic Fields",
+      weight: "10%–20% Exam Weight",
+      intuition: [
+        "Magnetic force F = qv × B is always perpendicular to velocity v, so a magnetic field does ZERO work and never changes a particle's speed.",
+        "Use the Right-Hand Rule: fingers along v (or I), curl toward B, thumb gives F for positive charge (reverse for electrons).",
+        "Ampere's Law is the magnetic twin of Gauss's Law—use it for infinite wires, thick cylinders, and ideal solenoids."
+      ],
+      calculus:
+        "Circular motion in a uniform B-field gives r = mv/(qB). Use Ampere's Law ∮B·dl = μ₀I_enc for high symmetry; Biot-Savart dB = (μ₀/4π)(I dl × r̂)/r² for rings/arcs.",
+      formulas: [
+        {
+          label: "Lorentz Force & Cyclotron Radius",
+          expr: "F = q(v × B) ,  r = mv / (qB)",
+          vars: [
+            { sym: "B", desc: "Magnetic field strength", unit: "T (Tesla)" },
+            { sym: "q", desc: "Particle charge", unit: "C" }
+          ]
+        },
+        {
+          label: "Ampere's Law",
+          expr: "∮ B · dl = μ₀ I_enc",
+          vars: [
+            { sym: "μ₀", desc: "Permeability of free space (4π×10⁻⁷)", unit: "T·m/A" },
+            { sym: "I_enc", desc: "Current piercing the Amperian loop", unit: "A" }
+          ]
+        }
+      ],
+      examples: [
+        {
+          tier: "beginner",
+          title: "Proton Orbit Radius",
+          prompt: "A proton moves at 2.0×10⁶ m/s perpendicular to B = 0.50 T. Find r. (m/q ≈ 1.0×10⁻⁸ kg/C)",
+          steps: [
+            "r = mv/(qB) = (1.0×10⁻⁸)(2.0×10⁶) / 0.50 = 0.04 m (4.0 cm)."
+          ],
+          teacherNote: "Faster particle = wider circle (r ∝ v). Stronger magnet = tighter circle (r ∝ 1/B)."
+        },
+        {
+          tier: "intermediate",
+          title: "Field of Long Straight Wire",
+          prompt: "Use Ampere's Law to derive B at distance r from a long straight wire carrying current I.",
+          steps: [
+            "Choose a circular loop of radius r: ∮ B·dl = B(2πr) = μ₀I.",
+            "Solve: B = μ₀I / (2πr)."
+          ],
+          teacherNote: "Just like Gauss's Law, Ampere's Law is a 2-line derivation whenever symmetry is clean."
+        },
+        {
+          tier: "expert",
+          title: "AP FRQ Style: Center of Current Loop",
+          prompt: "Use Biot-Savart to derive B at the center of a circular loop of radius R carrying current I.",
+          steps: [
+            "Around the loop, dl ⊥ r̂ and r = R everywhere: dB = (μ₀I dl)/(4πR²).",
+            "Integrate around circumference 2πR: B = (μ₀I)(2πR)/(4πR²) = μ₀I / (2R)."
+          ],
+          teacherNote: "Notice there's no π in the center-of-loop formula (μ₀I/2R), whereas the straight wire has a π (μ₀I/2πr)!"
+        }
+      ],
+      mcqs: [
+        {
+          q: "A magnetic field can change a moving charged particle's:",
+          options: ["Speed only", "Direction of velocity only", "Kinetic energy", "Both speed and direction"],
+          answer: 1,
+          explain: "Since F ⊥ v at all times, magnetic force does zero work, leaving speed and kinetic energy constant.",
+          teacherNote: "Magnetic fields steer charges—they never speed them up or slow them down."
+        }
+      ],
+      links: [
+        { label: "Khan Academy: Magnetic Fields", url: "https://www.khanacademy.org/science/ap-physics-c-electricity-and-magnetism" }
+      ]
+    },
+
+    {
+      id: "e6",
+      track: "em",
+      number: 13,
+      title: "Electromagnetic Induction",
+      weight: "10%–20% Exam Weight",
+      intuition: [
+        "Induced EMF depends on the RATE OF CHANGE of magnetic flux Φ_B = ∫B·dA—not the size of Φ_B itself.",
+        "Lenz's Law is conservation of energy: induced current always opposes the change in flux that created it.",
+        "An inductor L resists sudden changes in current (acts open at t = 0, bare wire at t → ∞—opposite of a capacitor!)."
+      ],
+      calculus:
+        "Faraday's Law: ε = −dΦ_B/dt. For a bar of length L sliding at speed v perpendicular to B, motional EMF is ε = BLv and retarding force is F = B²L²v/R.",
+      formulas: [
+        {
+          label: "Faraday's Law",
+          expr: "ε = −N (dΦ_B / dt) ,  Φ_B = ∫ B · dA",
+          vars: [
+            { sym: "ε", desc: "Induced electromotive force (EMF)", unit: "V" },
+            { sym: "Φ_B", desc: "Magnetic flux", unit: "Wb (T·m²)" }
+          ]
+        },
+        {
+          label: "Motional EMF & Inductor",
+          expr: "ε = BLv ,  ε_L = −L(dI/dt)",
+          vars: [
+            { sym: "L", desc: "Inductance", unit: "H (Henry)" },
+            { sym: "v", desc: "Bar speed perpendicular to B", unit: "m/s" }
+          ]
+        }
+      ],
+      examples: [
+        {
+          tier: "beginner",
+          title: "Sliding Bar EMF",
+          prompt: "A 0.50 m metal rod slides at 4.0 m/s perpendicular to B = 0.80 T. Find induced EMF.",
+          steps: [
+            "ε = BLv = (0.80)(0.50)(4.0) = 1.6 V."
+          ],
+          teacherNote: "If the rod is hooked to a resistor R, current is I = BLv/R and magnetic drag force is F = B²L²v/R."
+        },
+        {
+          tier: "intermediate",
+          title: "Time-Varying Magnetic Field",
+          prompt: "A single loop (area A = 0.2 m²) sits in B(t) = 5t² (T). Find |ε| at t = 3 s.",
+          steps: [
+            "Φ_B = BA = 1.0 t² Wb.",
+            "|ε| = |dΦ_B/dt| = 2t ⇒ at t = 3 s, |ε| = 6.0 V."
+          ],
+          teacherNote: "A huge static magnetic field induces ZERO current—only a CHANGING flux creates EMF."
+        },
+        {
+          tier: "expert",
+          title: "AP FRQ Style: RL Circuit Current",
+          prompt: "A battery ε connects in series to resistor R and inductor L at t = 0. Derive I(t).",
+          steps: [
+            "Loop rule: ε − IR − L(dI/dt) = 0.",
+            "Solve ODE with I(0) = 0: I(t) = (ε/R)(1 − e^(−Rt/L)). Time constant is τ = L/R."
+          ],
+          teacherNote: "Notice τ = L/R (not LR!). Check units: bigger R kills current faster, so R goes in the denominator."
+        }
+      ],
+      mcqs: [
+        {
+          q: "Immediately after a switch closes in an RL circuit (t = 0), the inductor acts like:",
+          options: ["A short circuit (wire)", "An open switch (infinite resistance)", "A battery of 0 V", "A capacitor"],
+          answer: 1,
+          explain: "Inductors fight sudden changes in current, so current starts at I(0) = 0 (open circuit).",
+          teacherNote: "Easy comparison: capacitors start like a wire (t=0) and end open (t=∞). Inductors do the exact opposite."
+        }
+      ],
+      links: [
+        { label: "AP Central: C-E&M Past FRQs", url: "https://apcentral.collegeboard.org/courses/ap-physics-c-electricity-and-magnetism/exam/past-exam-questions" }
+      ]
+    }
+  ]
+};
+
+  </script>
+  <script>
+/* =========================================================
+   anv_physics — Interactive HTML5 Canvas Labs
+   Speed Control + Mouse/Touch Dragging + Live Formulas
+   ========================================================= */
+window.SimEngine = (function () {
+  let rafId = null;
+  let running = true;
+  let simTime = 0;
+  let simSpeed = 1.0;
+  let currentUnitId = null;
+  let currentVariant = 0;
+  let params = {};
+  let dragState = null;
+
+  const canvas = () => document.getElementById("sim-canvas");
+  const slidersEl = () => document.getElementById("lab-sliders");
+  const readoutsEl = () => document.getElementById("lab-readouts");
+  const titleEl = () => document.getElementById("lab-title");
+
+  function setReadouts(rows, formulaLines = []) {
+    const el = readoutsEl();
+    if (!el) return;
+    const formulaHtml = formulaLines.length
+      ? `<div class="lab-formulas">
+           <div class="lab-formulas-title">Applicable Formulas (Live)</div>
+           ${formulaLines.map((f) => `<div class="lab-formula-line">${window.formatMath ? window.formatMath(f) : f}</div>`).join("")}
+         </div>`
+      : "";
+    el.innerHTML =
+      rows
+        .map(([k, v]) => `<div class="readout-row"><span>${k}</span><span>${v}</span></div>`)
+        .join("") + formulaHtml;
+  }
+
+  function syncSlider(id, value) {
+    const input = document.getElementById(`sl-${id}`);
+    const valSpan = document.getElementById(`val-${id}`);
+    if (!input) return;
+    const min = parseFloat(input.min);
+    const max = parseFloat(input.max);
+    const step = parseFloat(input.step) || 0.1;
+    const clamped = Math.max(min, Math.min(max, Math.round(value / step) * step));
+    const fixed = Number.isInteger(step) ? Math.round(clamped) : Number(clamped.toFixed(2));
+    params[id] = fixed;
+    input.value = fixed;
+    if (valSpan) valSpan.textContent = `${fixed}${input.dataset.unit || ""}`;
+  }
+
+  function buildControls(sim) {
+    const el = slidersEl();
+    if (!el) return;
+    params = {};
+
+    const variantBar =
+      sim.variants && sim.variants.length > 1
+        ? `<div class="variant-bar">
+             ${sim.variants
+               .map(
+                 (v, i) =>
+                   `<button type="button" class="variant-btn ${i === currentVariant ? "active" : ""}" data-v="${i}">${v.label}</button>`
+               )
+               .join("")}
+           </div>`
+        : "";
+
+    const speedControl = `
+      <div class="slider-group speed-control">
+        <div class="slider-label-row">
+          <span>Animation Speed</span>
+          <span id="val-sim-speed">${simSpeed.toFixed(1)}×</span>
+        </div>
+        <input type="range" id="sl-sim-speed" min="0.2" max="2.5" step="0.1" value="${simSpeed}" />
+      </div>
+    `;
+
+    const sliderHtml = sim.sliders
+      .map((d) => {
+        params[d.id] = d.value;
+        return `
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <span>${d.label}</span>
+              <span id="val-${d.id}">${d.value}${d.unit || ""}</span>
+            </div>
+            <input type="range" id="sl-${d.id}" data-unit="${d.unit || ""}" min="${d.min}" max="${d.max}" step="${d.step}" value="${d.value}" />
+          </div>
+        `;
+      })
+      .join("");
+
+    const dragHint = sim.dragHint
+      ? `<div class="drag-hint">Tip: ${sim.dragHint}</div>`
+      : "";
+
+    el.innerHTML = variantBar + speedControl + sliderHtml + dragHint;
+
+    const speedInput = document.getElementById("sl-sim-speed");
+    const speedVal = document.getElementById("val-sim-speed");
+    speedInput.addEventListener("input", () => {
+      simSpeed = parseFloat(speedInput.value);
+      speedVal.textContent = `${simSpeed.toFixed(1)}×`;
+    });
+
+    el.querySelectorAll(".variant-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentVariant = Number(btn.dataset.v);
+        simTime = 0;
+        el.querySelectorAll(".variant-btn").forEach((b) =>
+          b.classList.toggle("active", Number(b.dataset.v) === currentVariant)
+        );
+      });
+    });
+
+    sim.sliders.forEach((d) => {
+      const input = document.getElementById(`sl-${d.id}`);
+      const valSpan = document.getElementById(`val-${d.id}`);
+      input.addEventListener("input", () => {
+        params[d.id] = parseFloat(input.value);
+        valSpan.textContent = `${params[d.id]}${d.unit || ""}`;
+        if (d.resetOnChange) simTime = 0;
+      });
+    });
+  }
+
+  function getPointerPos(e, c) {
+    const rect = c.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) / rect.width) * c.width,
+      y: ((e.clientY - rect.top) / rect.height) * c.height
+    };
+  }
+
+  function attachPointerEvents(c) {
+    if (c.dataset.dragBound) return;
+    c.dataset.dragBound = "1";
+
+    c.addEventListener("pointerdown", (e) => {
+      const sim = getSim(currentUnitId);
+      if (!sim.onDrag) return;
+      c.setPointerCapture(e.pointerId);
+      const pos = getPointerPos(e, c);
+      dragState = { active: true, startX: pos.x, startY: pos.y };
+      sim.onDrag(pos.x, pos.y, c.width, c.height, "start");
+    });
+
+    c.addEventListener("pointermove", (e) => {
+      if (!dragState?.active) return;
+      const sim = getSim(currentUnitId);
+      if (!sim.onDrag) return;
+      const pos = getPointerPos(e, c);
+      sim.onDrag(pos.x, pos.y, c.width, c.height, "move");
+    });
+
+    const endDrag = () => {
+      if (!dragState) return;
+      const sim = getSim(currentUnitId);
+      if (sim.onDrag) sim.onDrag(0, 0, c.width, c.height, "end");
+      dragState = null;
+    };
+
+    c.addEventListener("pointerup", endDrag);
+    c.addEventListener("pointercancel", endDrag);
+  }
+
+  function drawGrid(ctx, w, h, color = "rgba(148,163,184,0.08)") {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 0; y < h; y += 40) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, color, label) {
+    const head = 9;
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(ang - 0.45), y2 - head * Math.sin(ang - 0.45));
+    ctx.lineTo(x2 - head * Math.cos(ang + 0.45), y2 - head * Math.sin(ang + 0.45));
+    ctx.closePath();
+    ctx.fill();
+    if (label) {
+      ctx.font = "bold 12px monospace";
+      ctx.fillText(label, x2 + 6, y2 + 4);
+    }
+  }
+
+  let e1Charges = [
+    { x: 260, y: 200 },
+    { x: 460, y: 200 }
+  ];
+  let activeChargeIdx = -1;
+  let rcScrubT = null;
+
+  const SIMS = {
+    m1: {
+      title: "Projectile Motion & Variations",
+      dragHint: "Click/drag on the canvas to aim launch angle & speed.",
+      variants: [
+        { label: "Level Ground" },
+        { label: "Elevated Cliff" },
+        { label: "3-Angle Compare" }
+      ],
+      sliders: [
+        { id: "v0", label: "Launch Speed (v₀)", min: 10, max: 40, step: 1, value: 26, unit: " m/s", resetOnChange: true },
+        { id: "angle", label: "Launch Angle (θ)", min: 10, max: 80, step: 1, value: 45, unit: "°", resetOnChange: true },
+        { id: "h0", label: "Cliff Height (h₀)", min: 0, max: 35, step: 1, value: 15, unit: " m", resetOnChange: true },
+        { id: "g", label: "Gravity (g)", min: 1.6, max: 15, step: 0.2, value: 9.8, unit: " m/s²", resetOnChange: true }
+      ],
+      onDrag(x, y, w, h) {
+        const ox = 45, oy = h - 42;
+        const dx = Math.max(10, x - ox);
+        const dy = Math.max(10, oy - y);
+        const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+        const speed = Math.hypot(dx, dy) / 7;
+        syncSlider("angle", ang);
+        syncSlider("v0", speed);
+        simTime = 0;
+      },
+      draw(ctx, w, h, dt) {
+        const g = params.g;
+        const h0 = currentVariant === 1 ? params.h0 : 0;
+        const rad = (params.angle * Math.PI) / 180;
+        const vx = params.v0 * Math.cos(rad);
+        const vy = params.v0 * Math.sin(rad);
+        const tFlight = (vy + Math.sqrt(vy * vy + 2 * g * h0)) / g;
+        const range = vx * tFlight;
+        const hMax = h0 + (vy * vy) / (2 * g);
+        const scale = Math.min((w - 90) / Math.max(range, 85), (h - 90) / Math.max(hMax, 45));
+
+        if (running) simTime = (simTime + dt) % (tFlight + 0.6);
+        const t = Math.min(simTime, tFlight);
+        const ox = 45, oy = h - 42;
+
+        ctx.strokeStyle = "#475569"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(20, oy); ctx.lineTo(w - 20, oy); ctx.stroke();
+        if (h0 > 0) {
+          ctx.fillStyle = "rgba(30,41,59,0.9)";
+          ctx.fillRect(10, oy - h0 * scale, ox - 10, h0 * scale);
+        }
+
+        const anglesToDraw = currentVariant === 2 ? [30, 45, 60] : [params.angle];
+        const colors = ["#34d399", "#38bdf8", "#fbbf24"];
+
+        anglesToDraw.forEach((angDeg, idx) => {
+          const ar = (angDeg * Math.PI) / 180;
+          const ax = params.v0 * Math.cos(ar);
+          const ay = params.v0 * Math.sin(ar);
+          const tf = (ay + Math.sqrt(ay * ay + 2 * g * h0)) / g;
+          ctx.strokeStyle = currentVariant === 2 ? colors[idx] : "rgba(56,189,248,0.5)";
+          ctx.setLineDash([5, 5]); ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let s = 0; s <= tf; s += tf / 60) {
+            const px = ox + ax * s * scale;
+            const py = oy - (h0 + ay * s - 0.5 * g * s * s) * scale;
+            s === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const bt = Math.min(t, tf);
+          const bx = ox + ax * bt * scale;
+          const by = oy - (h0 + ay * bt - 0.5 * g * bt * bt) * scale;
+          ctx.fillStyle = currentVariant === 2 ? colors[idx] : "#38bdf8";
+          ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fill();
+        });
+
+        if (currentVariant !== 2) {
+          const bx = ox + vx * t * scale;
+          const by = oy - (h0 + vy * t - 0.5 * g * t * t) * scale;
+          const vyNow = vy - g * t;
+          drawArrow(ctx, bx, by, bx + vx * 1.4, by, "#34d399", "vₓ");
+          drawArrow(ctx, bx, by, bx, by - vyNow * 1.4, "#fb7185", "vᵧ");
+        }
+
+        const formulas =
+          currentVariant === 1
+            ? [
+                `y(t) = h₀ + (v₀sinθ)t − ½gt²`,
+                `vₓ = v₀ cos θ = ${vx.toFixed(1)} m/s`,
+                `vᵧ₀ = v₀ sin θ = ${vy.toFixed(1)} m/s`,
+                `R = vₓ · t_flight = ${range.toFixed(1)} m`
+              ]
+            : [
+                `vₓ = v₀ cos θ = ${vx.toFixed(1)} m/s`,
+                `vᵧ(t) = v₀ sin θ − gt = ${(vy - g * t).toFixed(1)} m/s`,
+                `R = (v₀² sin 2θ)/g = ${range.toFixed(1)} m`,
+                `H_max = v₀²sin²θ / (2g) = ${hMax.toFixed(1)} m`
+              ];
+
+        setReadouts(
+          [
+            ["Time (t)", `${t.toFixed(2)} s`],
+            ["Flight Time", `${tFlight.toFixed(2)} s`],
+            ["Max Height", `${hMax.toFixed(1)} m`],
+            ["Range (R)", `${range.toFixed(1)} m`]
+          ],
+          formulas
+        );
+      }
+    },
+
+    m2: {
+      title: "Incline Plane Free-Body Lab",
+      dragHint: "Drag anywhere on the ramp to change the angle θ.",
+      variants: [
+        { label: "Sliding Down" },
+        { label: "Pull Up-Slope" },
+        { label: "Static Check" }
+      ],
+      sliders: [
+        { id: "m", label: "Mass (m)", min: 1, max: 15, step: 0.5, value: 5, unit: " kg" },
+        { id: "theta", label: "Angle (θ)", min: 5, max: 60, step: 1, value: 30, unit: "°" },
+        { id: "mu", label: "Friction (μ)", min: 0, max: 0.9, step: 0.05, value: 0.2, unit: "" },
+        { id: "fapp", label: "Applied Pull (F_app)", min: 0, max: 120, step: 5, value: 45, unit: " N" }
+      ],
+      onDrag(x, y, w, h) {
+        const baseX = 120, baseY = h - 50;
+        const dx = Math.max(20, x - baseX);
+        const dy = Math.max(10, baseY - y);
+        syncSlider("theta", (Math.atan2(dy, dx) * 180) / Math.PI);
+      },
+      draw(ctx, w, h, dt) {
+        const g = 9.8;
+        const rad = (params.theta * Math.PI) / 180;
+        const mg = params.m * g;
+        const fn = mg * Math.cos(rad);
+        const fPar = mg * Math.sin(rad);
+        const fMax = params.mu * fn;
+
+        let fFric = 0, accel = 0, netLabel = "";
+        if (currentVariant === 0) {
+          fFric = Math.min(fMax, fPar);
+          accel = fPar > fMax ? (fPar - fMax) / params.m : 0;
+          netLabel = `a = g(sinθ − μcosθ) = ${accel.toFixed(2)} m/s²`;
+        } else if (currentVariant === 1) {
+          const fNet = params.fapp - fPar - fMax;
+          fFric = fMax;
+          accel = fNet > 0 ? fNet / params.m : 0;
+          netLabel = `a = (F_app − mgsinθ − f)/m = ${accel.toFixed(2)} m/s²`;
+        } else {
+          const slipping = fPar > fMax;
+          fFric = slipping ? fMax : fPar;
+          accel = slipping ? (fPar - fMax) / params.m : 0;
+          netLabel = slipping ? "SLIPPING: tanθ > μ" : "AT REST: tanθ ≤ μ";
+        }
+
+        if (running && accel > 0.01) simTime = (simTime + dt * 0.35) % 1;
+
+        const baseX = 120, baseY = h - 50, len = 460;
+        const topX = baseX + len * Math.cos(rad);
+        const topY = baseY - len * Math.sin(rad);
+
+        ctx.fillStyle = "rgba(30,41,59,0.9)";
+        ctx.strokeStyle = "#475569"; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(baseX, baseY); ctx.lineTo(topX, topY); ctx.lineTo(topX, baseY);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        ctx.strokeStyle = "#38bdf8";
+        ctx.beginPath(); ctx.arc(baseX, baseY, 44, -rad, 0); ctx.stroke();
+        ctx.fillStyle = "#38bdf8"; ctx.font = "12px monospace";
+        ctx.fillText(`${params.theta}°`, baseX + 50, baseY - 10);
+
+        const dist = currentVariant === 1 ? 110 + simTime * 260 : 350 - simTime * 240;
+        const bx = baseX + dist * Math.cos(rad);
+        const by = baseY - dist * Math.sin(rad);
+
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(-rad);
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(-20, -40, 40, 40);
+        ctx.restore();
+
+        const mx = bx - 20 * Math.sin(rad);
+        const my = by - 20 * Math.cos(rad);
+        drawArrow(ctx, mx, my, mx, my + 75, "#fb7185", `mg=${mg.toFixed(0)}N`);
+        drawArrow(ctx, mx, my, mx - 60 * Math.sin(rad), my - 60 * Math.cos(rad), "#34d399", `Fₙ=${fn.toFixed(0)}N`);
+        ctx.save(); ctx.setLineDash([4, 4]);
+        drawArrow(ctx, mx, my, mx + 55 * Math.sin(rad), my + 55 * Math.cos(rad), "rgba(251,113,133,0.7)", "mg cosθ");
+        drawArrow(ctx, mx, my, mx - 50 * Math.cos(rad), my + 50 * Math.sin(rad), "rgba(56,189,248,0.85)", "mg sinθ");
+        ctx.restore();
+
+        if (currentVariant === 1) {
+          drawArrow(ctx, mx, my, mx + 70 * Math.cos(rad), my - 70 * Math.sin(rad), "#a78bfa", "F_app");
+          drawArrow(ctx, mx, my, mx - 40 * Math.cos(rad), my + 40 * Math.sin(rad), "#fbbf24", "fₖ");
+        } else if (fFric > 0.1) {
+          drawArrow(ctx, mx, my, mx + 45 * Math.cos(rad), my - 45 * Math.sin(rad), "#fbbf24", "f");
+        }
+
+        setReadouts(
+          [
+            ["Normal (Fₙ)", `${fn.toFixed(1)} N`],
+            ["mg sin θ", `${fPar.toFixed(1)} N`],
+            ["Friction (f)", `${fFric.toFixed(1)} N`],
+            ["Status / Accel", accel > 0 ? `${accel.toFixed(2)} m/s²` : "0.00 m/s²"]
+          ],
+          [
+            `Fₙ = mg cos θ = ${fn.toFixed(1)} N`,
+            `F∥ = mg sin θ = ${fPar.toFixed(1)} N`,
+            `f_max = μFₙ = ${fMax.toFixed(1)} N`,
+            netLabel
+          ]
+        );
+      }
+    },
+
+    m3: {
+      title: "Work–Energy Conservation Bar Lab",
+      variants: [{ label: "Gravity Track" }, { label: "With Friction" }],
+      sliders: [
+        { id: "h0", label: "Drop Height (h₀)", min: 2, max: 15, step: 0.5, value: 10, unit: " m" },
+        { id: "m", label: "Mass (m)", min: 1, max: 10, step: 1, value: 2, unit: " kg" },
+        { id: "loss", label: "Friction Loss", min: 0, max: 0.5, step: 0.05, value: 0.2, unit: "" }
+      ],
+      draw(ctx, w, h, dt) {
+        const g = 9.8;
+        if (running) simTime += dt * 1.4;
+        const loss = currentVariant === 1 ? params.loss : 0;
+        const eTotal = params.m * g * params.h0;
+        const phase = 0.5 * (1 + Math.cos(simTime));
+        const eTherm = eTotal * loss * (1 - phase);
+        const u = (eTotal - eTherm) * phase;
+        const k = Math.max(0, eTotal - u - eTherm);
+        const speed = Math.sqrt((2 * k) / params.m);
+
+        const bars = [
+          ["Kinetic (K)", k, "#38bdf8", 130],
+          ["Potential (U)", u, "#a78bfa", 290],
+          ["Thermal", eTherm, "#fb7185", 450]
+        ];
+        const maxH = 260;
+        ctx.strokeStyle = "#475569";
+        ctx.beginPath(); ctx.moveTo(80, h - 55); ctx.lineTo(w - 80, h - 55); ctx.stroke();
+
+        bars.forEach(([label, val, col, x]) => {
+          const bh = (val / Math.max(eTotal, 1)) * maxH;
+          ctx.fillStyle = col;
+          ctx.fillRect(x, h - 55 - bh, 80, bh);
+          ctx.fillStyle = "#f1f5f9"; ctx.font = "13px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(label, x + 40, h - 32);
+          ctx.fillText(`${val.toFixed(0)} J`, x + 40, h - 65 - bh);
+        });
+        ctx.textAlign = "left";
+
+        setReadouts(
+          [
+            ["Total E", `${eTotal.toFixed(1)} J`],
+            ["Kinetic K", `${k.toFixed(1)} J`],
+            ["Potential U", `${u.toFixed(1)} J`],
+            ["Speed v", `${speed.toFixed(2)} m/s`]
+          ],
+          [
+            `U = mgh = ${u.toFixed(1)} J`,
+            `K = ½mv² = ${k.toFixed(1)} J`,
+            `E_mech = K + U = ${(k + u).toFixed(1)} J`
+          ]
+        );
+      }
+    },
+
+    m4: {
+      title: "1D Two-Cart Collision Lab",
+      variants: [{ label: "Elastic (e=1)" }, { label: "Stick / Inelastic (e=0)" }],
+      sliders: [
+        { id: "m1", label: "Cart 1 Mass (m₁)", min: 1, max: 10, step: 1, value: 4, unit: " kg", resetOnChange: true },
+        { id: "v1", label: "Cart 1 Speed (v₁)", min: 1, max: 10, step: 1, value: 6, unit: " m/s", resetOnChange: true },
+        { id: "m2", label: "Cart 2 Mass (m₂)", min: 1, max: 10, step: 1, value: 2, unit: " kg", resetOnChange: true }
+      ],
+      draw(ctx, w, h, dt) {
+        if (running) simTime = (simTime + dt) % 4.5;
+        const m1 = params.m1, m2 = params.m2, u1 = params.v1;
+        const e = currentVariant === 0 ? 1 : 0;
+        const v1f = ((m1 - e * m2) / (m1 + m2)) * u1;
+        const v2f = (((1 + e) * m1) / (m1 + m2)) * u1;
+        const tCol = 1.6, xCol = 320;
+        const x1 = simTime < tCol ? xCol - (tCol - simTime) * u1 * 28 - 40 : xCol - 40 + v1f * (simTime - tCol) * 28;
+        const x2 = simTime < tCol ? xCol + 40 : xCol + 40 + v2f * (simTime - tCol) * 28;
+
+        ctx.strokeStyle = "#475569"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(30, h / 2 + 25); ctx.lineTo(w - 30, h / 2 + 25); ctx.stroke();
+
+        ctx.fillStyle = "#38bdf8"; ctx.fillRect(x1 - 35, h / 2 - 25, 70, 50);
+        ctx.fillStyle = "#a78bfa"; ctx.fillRect(x2 - 35, h / 2 - 25, 70, 50);
+        ctx.fillStyle = "#0b1120"; ctx.font = "bold 13px monospace";
+        ctx.fillText(`${m1}kg`, x1 - 18, h / 2 + 4);
+        ctx.fillText(`${m2}kg`, x2 - 18, h / 2 + 4);
+
+        const keI = 0.5 * m1 * u1 * u1;
+        const keF = 0.5 * m1 * v1f * v1f + 0.5 * m2 * v2f * v2f;
+        setReadouts(
+          [
+            ["p_total", `${(m1 * u1).toFixed(1)} kg·m/s`],
+            ["v₁ final", `${v1f.toFixed(2)} m/s`],
+            ["v₂ final", `${v2f.toFixed(2)} m/s`],
+            ["ΔKE", `${(keF - keI).toFixed(1)} J`]
+          ],
+          [
+            `m₁v₁ = m₁v₁' + m₂v₂'`,
+            e === 1 ? `KE_f = KE_i (Conserved)` : `v_f = m₁v₁/(m₁+m₂) = ${v1f.toFixed(2)} m/s`
+          ]
+        );
+      }
+    },
+
+    m6: {
+      title: "Rolling Race (Inertia Comparison)",
+      variants: [{ label: "Incline Race" }],
+      sliders: [
+        { id: "theta", label: "Ramp Angle (θ)", min: 10, max: 45, step: 1, value: 25, unit: "°", resetOnChange: true }
+      ],
+      draw(ctx, w, h, dt) {
+        const g = 9.8;
+        const rad = (params.theta * Math.PI) / 180;
+        const racers = [
+          { name: "Solid Sphere (⅖MR²)", c: 0.4, color: "#34d399", yOff: 0 },
+          { name: "Solid Disk (½MR²)", c: 0.5, color: "#38bdf8", yOff: 65 },
+          { name: "Hollow Hoop (MR²)", c: 1.0, color: "#fb7185", yOff: 130 }
+        ];
+        if (running) simTime = (simTime + dt) % 4.0;
+
+        racers.forEach((r) => {
+          const a = (g * Math.sin(rad)) / (1 + r.c);
+          const dist = Math.min(540, 0.5 * a * simTime * simTime * 60);
+          const yLine = 110 + r.yOff;
+          ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(60, yLine + 20); ctx.lineTo(w - 40, yLine + 20); ctx.stroke();
+
+          ctx.fillStyle = r.color;
+          ctx.beginPath(); ctx.arc(80 + dist, yLine, 18, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#f1f5f9"; ctx.font = "12px sans-serif";
+          ctx.fillText(r.name, 65, yLine - 26);
+        });
+
+        setReadouts(
+          [
+            ["Sphere a", `${((g * Math.sin(rad)) / 1.4).toFixed(2)} m/s²`],
+            ["Disk a", `${((g * Math.sin(rad)) / 1.5).toFixed(2)} m/s²`],
+            ["Hoop a", `${((g * Math.sin(rad)) / 2.0).toFixed(2)} m/s²`]
+          ],
+          [`a = g sin θ / (1 + c)`, `v = √[2gh / (1 + c)]`]
+        );
+      }
+    },
+
+    m7: {
+      title: "SHM: Spring & Pendulum",
+      dragHint: "Drag the block/bob directly to resize amplitude.",
+      variants: [{ label: "Mass–Spring" }, { label: "Simple Pendulum" }],
+      sliders: [
+        { id: "k", label: "Spring k / Length L×10", min: 10, max: 60, step: 2, value: 36, unit: "" },
+        { id: "m", label: "Mass (m)", min: 0.5, max: 5, step: 0.5, value: 1.5, unit: " kg" },
+        { id: "A", label: "Amplitude", min: 20, max: 85, step: 5, value: 60, unit: " px" }
+      ],
+      onDrag(x, y, w) {
+        const amp = currentVariant === 0 ? Math.abs(x - 140) : Math.abs(x - w / 2) * 0.9;
+        syncSlider("A", amp);
+      },
+      draw(ctx, w, h, dt) {
+        const omega = currentVariant === 0 ? Math.sqrt(params.k / params.m) : Math.sqrt(9.8 / (params.k / 20));
+        if (running) simTime += dt;
+        const cy = h / 2;
+
+        if (currentVariant === 0) {
+          const xOff = params.A * Math.cos(omega * simTime);
+          ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let px = 0; px < 400; px += 3) {
+            const yVal = cy + params.A * Math.cos(omega * (simTime - px / 80));
+            px === 0 ? ctx.moveTo(270 + px, yVal) : ctx.lineTo(270 + px, yVal);
+          }
+          ctx.stroke();
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillRect(140 + xOff - 22, cy - 22, 44, 44);
+        } else {
+          const ang = (params.A / 120) * Math.cos(omega * simTime);
+          const L = 180;
+          const px = w / 2 + L * Math.sin(ang);
+          const py = 70 + L * Math.cos(ang);
+          ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(w / 2, 70); ctx.lineTo(px, py); ctx.stroke();
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath(); ctx.arc(px, py, 20, 0, Math.PI * 2); ctx.fill();
+        }
+
+        const T = (2 * Math.PI) / omega;
+        setReadouts(
+          [
+            ["ω", `${omega.toFixed(2)} rad/s`],
+            ["Period (T)", `${T.toFixed(2)} s`]
+          ],
+          [
+            currentVariant === 0 ? `T = 2π√(m/k) = ${T.toFixed(2)} s` : `T = 2π√(L/g) = ${T.toFixed(2)} s`,
+            `a(t) = −ω²x`
+          ]
+        );
+      }
+    },
+
+    e1: {
+      title: "Electric Field Vector Mapper",
+      dragHint: "Click/drag the + or − charge(s) anywhere on the canvas.",
+      variants: [{ label: "Single +Q" }, { label: "Electric Dipole (+/−)" }],
+      sliders: [
+        { id: "q", label: "Charge Magnitude (q)", min: 1, max: 10, step: 1, value: 5, unit: " nC" }
+      ],
+      onDrag(x, y, w, h, phase) {
+        if (phase === "end") {
+          activeChargeIdx = -1;
+          return;
+        }
+        const count = currentVariant === 0 ? 1 : 2;
+        if (phase === "start") {
+          activeChargeIdx = 0;
+          let best = Infinity;
+          for (let i = 0; i < count; i++) {
+            const d = Math.hypot(x - e1Charges[i].x, y - e1Charges[i].y);
+            if (d < best) { best = d; activeChargeIdx = i; }
+          }
+        }
+        if (activeChargeIdx >= 0 && activeChargeIdx < count) {
+          e1Charges[activeChargeIdx].x = Math.max(24, Math.min(w - 24, x));
+          e1Charges[activeChargeIdx].y = Math.max(24, Math.min(h - 24, y));
+        }
+      },
+      draw(ctx, w, h) {
+        const charges =
+          currentVariant === 0
+            ? [{ x: e1Charges[0].x, y: e1Charges[0].y, q: params.q }]
+            : [
+                { x: e1Charges[0].x, y: e1Charges[0].y, q: params.q },
+                { x: e1Charges[1].x, y: e1Charges[1].y, q: -params.q }
+              ];
+
+        for (let gx = 40; gx < w; gx += 45) {
+          for (let gy = 40; gy < h; gy += 45) {
+            let ex = 0, ey = 0;
+            charges.forEach((c) => {
+              const dx = gx - c.x, dy = gy - c.y;
+              const r2 = dx * dx + dy * dy;
+              if (r2 < 500) return;
+              const r = Math.sqrt(r2);
+              const mag = (c.q * 1500) / r2;
+              ex += mag * (dx / r); ey += mag * (dy / r);
+            });
+            const m = Math.hypot(ex, ey);
+            if (m > 0.05) {
+              const len = Math.min(20, m * 18);
+              drawArrow(ctx, gx, gy, gx + (ex / m) * len, gy + (ey / m) * len, "rgba(167,139,250,0.7)");
+            }
+          }
+        }
+
+        charges.forEach((c) => {
+          ctx.fillStyle = c.q > 0 ? "#fb7185" : "#38bdf8";
+          ctx.beginPath(); ctx.arc(c.x, c.y, 17, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.font = "bold 16px monospace"; ctx.textAlign = "center";
+          ctx.fillText(c.q > 0 ? "+" : "−", c.x, c.y + 5);
+        });
+        ctx.textAlign = "left";
+
+        setReadouts(
+          [
+            ["Mode", currentVariant === 0 ? "Point Charge" : "Dipole"],
+            ["q", `${params.q} nC`]
+          ],
+          [`E = kq / r²`, `Φ_E = ∮ E·dA = Q_enc / ε₀`]
+        );
+      }
+    },
+
+    e3: {
+      title: "Parallel-Plate Capacitor & Dielectric",
+      dragHint: "Drag vertically on the canvas to change plate gap d.",
+      variants: [{ label: "Battery Connected (V fixed)" }, { label: "Isolated (Q fixed)" }],
+      sliders: [
+        { id: "d", label: "Separation (d)", min: 1, max: 10, step: 0.5, value: 4, unit: " mm" },
+        { id: "kappa", label: "Dielectric (κ)", min: 1, max: 6, step: 0.5, value: 1, unit: "" },
+        { id: "V0", label: "Voltage (V₀)", min: 5, max: 24, step: 1, value: 12, unit: " V" }
+      ],
+      onDrag(x, y, w, h) {
+        const halfGap = Math.abs(y - h / 2);
+        syncSlider("d", (halfGap * 2) / 18);
+      },
+      draw(ctx, w, h) {
+        const gap = params.d * 18;
+        const cx = w / 2, py1 = h / 2 - gap / 2, py2 = h / 2 + gap / 2;
+
+        if (params.kappa > 1) {
+          ctx.fillStyle = "rgba(167,139,250,0.22)";
+          ctx.fillRect(cx - 130, py1 + 6, 260, gap - 12);
+        }
+        ctx.fillStyle = "#fb7185"; ctx.fillRect(cx - 140, py1 - 10, 280, 14);
+        ctx.fillStyle = "#38bdf8"; ctx.fillRect(cx - 140, py2 - 4, 280, 14);
+
+        const cRatio = params.kappa / (params.d / 4);
+        const V = currentVariant === 0 ? params.V0 : params.V0 / cRatio;
+        const E = V / (params.d * 1e-3);
+
+        setReadouts(
+          [
+            ["Relative C", `${cRatio.toFixed(2)} C₀`],
+            ["Voltage V", `${V.toFixed(1)} V`],
+            ["Field E", `${(E / 1000).toFixed(2)} kV/m`]
+          ],
+          [
+            `C = κε₀A / d`,
+            `E = V / d = ${(E / 1000).toFixed(2)} kV/m`,
+            `U = ½CV² = Q² / (2C)`
+          ]
+        );
+      }
+    },
+
+    e4: {
+      title: "RC Circuit Charging & Discharging",
+      dragHint: "Click/drag along the graph to inspect V_C(t).",
+      variants: [{ label: "Charging" }, { label: "Discharging" }],
+      sliders: [
+        { id: "R", label: "Resistance (R)", min: 1, max: 20, step: 1, value: 10, unit: " kΩ" },
+        { id: "C", label: "Capacitance (C)", min: 50, max: 500, step: 25, value: 200, unit: " µF" },
+        { id: "V0", label: "Voltage (ε / V₀)", min: 5, max: 24, step: 1, value: 12, unit: " V" }
+      ],
+      onDrag(x, y, w, h, phase) {
+        if (phase === "end") return;
+        const ox = 60, pw = w - 100;
+        rcScrubT = Math.max(0, Math.min(10, ((x - ox) / pw) * 10));
+      },
+      draw(ctx, w, h) {
+        const tau = params.R * 1e3 * params.C * 1e-6;
+        const ox = 60, oy = h - 50, pw = w - 100, ph = h - 100;
+        ctx.strokeStyle = "#64748b"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(ox, oy - ph); ctx.lineTo(ox, oy); ctx.lineTo(ox + pw, oy); ctx.stroke();
+
+        ctx.strokeStyle = "#a78bfa"; ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i <= pw; i += 4) {
+          const t = (i / pw) * 10;
+          const v = currentVariant === 0 ? params.V0 * (1 - Math.exp(-t / tau)) : params.V0 * Math.exp(-t / tau);
+          const y = oy - (v / 25) * ph;
+          i === 0 ? ctx.moveTo(ox + i, y) : ctx.lineTo(ox + i, y);
+        }
+        ctx.stroke();
+
+        const tx = ox + Math.min(tau / 10, 1) * pw;
+        ctx.strokeStyle = "#fbbf24"; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(tx, oy); ctx.lineTo(tx, oy - ph); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#fbbf24"; ctx.fillText(`τ=${tau.toFixed(1)}s`, tx + 6, oy - ph + 20);
+
+        const inspectT = rcScrubT !== null ? rcScrubT : tau;
+        const inspectV = currentVariant === 0 ? params.V0 * (1 - Math.exp(-inspectT / tau)) : params.V0 * Math.exp(-inspectT / tau);
+        const ix = ox + (inspectT / 10) * pw;
+        const iy = oy - (inspectV / 25) * ph;
+        ctx.fillStyle = "#34d399";
+        ctx.beginPath(); ctx.arc(ix, iy, 6, 0, Math.PI * 2); ctx.fill();
+
+        setReadouts(
+          [
+            ["Time Const τ", `${tau.toFixed(2)} s`],
+            [`V_C(${inspectT.toFixed(1)}s)`, `${inspectV.toFixed(2)} V`],
+            ["Initial I₀", `${(params.V0 / params.R).toFixed(2)} mA`]
+          ],
+          [
+            `τ = RC = ${tau.toFixed(2)} s`,
+            currentVariant === 0 ? `V_C(t) = ε(1 − e^(−t/RC))` : `V_C(t) = V₀e^(−t/RC)`
+          ]
+        );
+      }
+    },
+
+    e5: {
+      title: "Charged Particle in Uniform B-Field",
+      variants: [{ label: "Proton (+)" }, { label: "Electron (−)" }],
+      sliders: [
+        { id: "v", label: "Speed (v)", min: 2, max: 12, step: 0.5, value: 6, unit: " ×10⁶ m/s" },
+        { id: "B", label: "B-Field (×)", min: 0.2, max: 1.5, step: 0.1, value: 0.6, unit: " T" }
+      ],
+      draw(ctx, w, h, dt) {
+        if (running) simTime += dt * (params.v / 5);
+        const dir = currentVariant === 0 ? 1 : -1;
+        const rPx = Math.min(130, Math.max(28, (params.v / params.B) * 9));
+        ctx.fillStyle = "rgba(167,139,250,0.28)"; ctx.font = "16px monospace";
+        for (let x = 60; x < w - 40; x += 60) {
+          for (let y = 50; y < h - 30; y += 60) ctx.fillText("×", x, y);
+        }
+        const cx = w / 2, cy = h / 2;
+        ctx.strokeStyle = "rgba(167,139,250,0.45)"; ctx.setLineDash([5, 5]);
+        ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        const px = cx + rPx * Math.cos(dir * simTime * 1.8);
+        const py = cy + rPx * Math.sin(dir * simTime * 1.8);
+        ctx.fillStyle = currentVariant === 0 ? "#fb7185" : "#38bdf8";
+        ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill();
+
+        const rCm = ((1.67e-27 * params.v * 1e6) / (1.6e-19 * params.B)) * 100;
+        setReadouts(
+          [
+            ["Charge", currentVariant === 0 ? "+e (CCW)" : "−e (CW)"],
+            ["Radius (r)", `${rCm.toFixed(2)} cm`],
+            ["Work by B", "0 J"]
+          ],
+          [`F = qv × B`, `r = mv / (qB) = ${rCm.toFixed(2)} cm`]
+        );
+      }
+    }
+  };
+
+  function getSim(unitId) {
+    if (SIMS[unitId]) return SIMS[unitId];
+    if (unitId === "m5") return SIMS.m6;
+    if (unitId === "e2") return SIMS.e1;
+    if (unitId === "e6") return SIMS.e4;
+    return unitId.startsWith("e") ? SIMS.e4 : SIMS.m2;
+  }
+
+  function start(unitId) {
+    stop();
+    currentUnitId = unitId;
+    currentVariant = 0;
+    simTime = 0;
+    rcScrubT = null;
+    running = true;
+    const sim = getSim(unitId);
+    if (titleEl()) titleEl().textContent = sim.title;
+    buildControls(sim);
+
+    const c = canvas();
+    if (c) attachPointerEvents(c);
+
+    let last = performance.now();
+    function loop(now) {
+      const cNow = canvas();
+      if (!cNow) return;
+      const ctx = cNow.getContext("2d");
+      const dt = Math.min((now - last) / 1000, 0.05) * simSpeed;
+      last = now;
+      ctx.clearRect(0, 0, cNow.width, cNow.height);
+      drawGrid(ctx, cNow.width, cNow.height);
+      sim.draw(ctx, cNow.width, cNow.height, dt);
+      rafId = requestAnimationFrame(loop);
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function stop() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+  }
+
+  function togglePause() {
+    running = !running;
+    return running;
+  }
+
+  function reset() {
+    simTime = 0;
+    rcScrubT = null;
+  }
+
+  return { start, stop, togglePause, reset };
+})();
+
+  </script>
+  <script>
+/* =========================================================
+   anv_physics — SPA Controller & Progress Tracker (Offline)
+   ========================================================= */
+(function () {
+  const STORAGE_KEY = "anv_physics_progress_v1";
+
+  let state = {
+    track: "mech",
+    unitId: "m1",
+    tab: "concept",
+    tierFilter: "all",
+    crunchMode: false,
+    progress: loadProgress()
+  };
+
+  // Convert plain-text math notation (p_f, x_cm, v^2) to proper HTML sub/sup.
+  // Fully offline — no MathJax/KaTeX needed.
+  function formatMath(str) {
+    if (typeof str !== 'string') return str;
+    // Escape HTML special chars
+    let s = str.replace(/[&<>\"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+    // Convert variable_subscript → variable<sub>subscript</sub>
+    s = s.replace(/([a-zA-Z0-9])_([a-zA-Z0-9]+)/g, '$1<sub>$2</sub>');
+    // Convert ^number → <sup>number</sup>
+    s = s.replace(/\\^(\\d+)/g, '<sup>$1</sup>');
+    return s;
+  }
+
+  function loadProgress() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveProgress() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+  }
+
+  function getUnit(id) {
+    return window.PHYSICS_DATA.units.find((u) => u.id === id) || window.PHYSICS_DATA.units[0];
+  }
+
+  function unitMasteryPct(unit) {
+    const p = state.progress[unit.id];
+    if (!p) return 0;
+    const total = (unit.mcqs?.length || 0) + (unit.examples?.length || 0);
+    if (!total) return 0;
+    const done = (p.mcqCorrect || 0) + (p.examplesDone?.length || 0);
+    return Math.min(100, Math.round((done / total) * 100));
+  }
+
+  function renderSidebar() {
+    document.body.setAttribute("data-track", state.track);
+    document.querySelectorAll(".track-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.track === state.track);
+    });
+
+    const nav = document.getElementById("unit-nav");
+    const units = window.PHYSICS_DATA.units.filter((u) => u.track === state.track);
+    nav.innerHTML = units
+      .map((u) => {
+        const pct = unitMasteryPct(u);
+        return `
+          <button class="unit-item ${u.id === state.unitId ? "active" : ""}" data-unit="${u.id}">
+            <div class="unit-item-top">
+              <span>${u.number}. ${u.title}</span>
+              <span class="unit-item-pct">${pct}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%"></div>
+            </div>
+          </button>
+        `;
+      })
+      .join("");
+
+    nav.querySelectorAll(".unit-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.unitId = btn.dataset.unit;
+        document.getElementById("sidebar").classList.remove("open");
+        renderUnit();
+      });
+    });
+
+    const allUnits = window.PHYSICS_DATA.units;
+    const avg = Math.round(allUnits.reduce((acc, u) => acc + unitMasteryPct(u), 0) / allUnits.length);
+    document.getElementById("overall-progress-text").textContent = `${avg}%`;
+    document.getElementById("overall-progress-fill").style.width = `${avg}%`;
+  }
+
+  function renderConcept(unit) {
+    const intList = document.getElementById("intuition-list");
+    intList.innerHTML = unit.intuition.map((item) => `<li>${formatMath(item)}</li>`).join("");
+    document.getElementById("calculus-strategy").innerHTML = formatMath(unit.calculus);
+
+    const fGrid = document.getElementById("formula-grid");
+    const inspector = document.getElementById("var-inspector");
+    inspector.classList.add("hidden");
+
+    fGrid.innerHTML = unit.formulas
+      .map(
+        (f, idx) => `
+          <div class="formula-box">
+            <div class="formula-label">${f.label}</div>
+            <div class="formula-expr">${formatMath(f.expr)}</div>
+            <div class="var-chips">
+              ${f.vars
+                .map(
+                  (v, vIdx) =>
+                    `<button class="var-chip" data-f="${idx}" data-v="${vIdx}">${formatMath(v.sym)}</button>`
+                )
+                .join("")}
+            </div>
+          </div>
+        `
+      )
+      .join("");
+
+    fGrid.querySelectorAll(".var-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const v = unit.formulas[chip.dataset.f].vars[chip.dataset.v];
+        inspector.innerHTML = `<strong>${formatMath(v.sym)}</strong> — ${v.desc} &nbsp;|&nbsp; SI Unit: <code>${v.unit}</code>`;
+        inspector.classList.remove("hidden");
+      });
+    });
+  }
+
+  function renderExamples(unit) {
+    const container = document.getElementById("examples-container");
+    const activeTier = state.crunchMode ? "expert" : state.tierFilter;
+
+    document.querySelectorAll(".tier-pill").forEach((p) => {
+      p.classList.toggle("active", p.dataset.tier === activeTier);
+    });
+
+    const filtered = unit.examples.filter((ex) => activeTier === "all" || ex.tier === activeTier);
+    container.innerHTML = filtered
+      .map((ex, idx) => {
+        const key = `${unit.id}-${ex.tier}-${idx}`;
+        return `
+          <div class="card" data-ex-key="${key}">
+            <div class="card-header">
+              <div>
+                <span class="tier-badge tier-${ex.tier}">${ex.tier}</span>
+                <h3 style="margin-top:6px;">${ex.title}</h3>
+              </div>
+              <button class="btn-secondary btn-sm btn-reveal" data-idx="${idx}">Reveal Next Step (0/${ex.steps.length})</button>
+            </div>
+            <p class="callout-text">${formatMath(ex.prompt)}</p>
+            <div class="steps-slot" id="steps-slot-${idx}"></div>
+          </div>
+        `;
+      })
+      .join("");
+
+    filtered.forEach((ex, idx) => {
+      let shown = 0;
+      const btn = container.querySelector(`.btn-reveal[data-idx="${idx}"]`);
+      const slot = document.getElementById(`steps-slot-${idx}`);
+      btn.addEventListener("click", () => {
+        if (shown < ex.steps.length) {
+          const div = document.createElement("div");
+          div.className = "step-box";
+          div.innerHTML = `<strong>Step ${shown + 1}:</strong> ${formatMath(ex.steps[shown])}`;
+          slot.appendChild(div);
+          shown++;
+          btn.textContent =
+            shown < ex.steps.length
+              ? `Reveal Next Step (${shown}/${ex.steps.length})`
+              : "All Steps Shown ✓";
+          if (shown === ex.steps.length) {
+            if (ex.teacherNote) {
+              const note = document.createElement("div");
+              note.className = "teacher-note";
+              note.innerHTML = `<span class="teacher-note-label">Teacher's Note:</span> ${formatMath(ex.teacherNote)}`;
+              slot.appendChild(note);
+            }
+            state.progress[unit.id] = state.progress[unit.id] || { mcqCorrect: 0, mcqTotal: 0, examplesDone: [] };
+            if (!state.progress[unit.id].examplesDone.includes(ex.title)) {
+              state.progress[unit.id].examplesDone.push(ex.title);
+              saveProgress();
+              renderSidebar();
+            }
+          }
+        }
+      });
+    });
+
+    const linksEl = document.getElementById("practice-links");
+    linksEl.innerHTML = (unit.links || [])
+      .map((l) => `<a class="practice-link" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label} ↗</a>`)
+      .join("");
+  }
+
+  function renderQuiz(unit) {
+    const container = document.getElementById("quiz-container");
+    const scoreEl = document.getElementById("quiz-score");
+    let correct = 0;
+
+    scoreEl.textContent = `Score: 0 / ${unit.mcqs.length}`;
+    container.innerHTML = unit.mcqs
+      .map(
+        (m, qIdx) => `
+          <div class="card">
+            <p class="callout-text"><strong>Q${qIdx + 1}.</strong> ${formatMath(m.q)}</p>
+            <div class="mcq-options">
+              ${m.options
+                .map(
+                  (opt, oIdx) =>
+                    `<button class="mcq-opt" data-q="${qIdx}" data-o="${oIdx}">${formatMath(opt)}</button>`
+                )
+                .join("")}
+            </div>
+            <div class="mcq-explanation hidden" id="exp-${qIdx}">
+              <div>${formatMath(m.explain)}</div>
+              ${m.teacherNote ? `<div class="teacher-note mt-8"><span class="teacher-note-label">Teacher's Note:</span> ${formatMath(m.teacherNote)}</div>` : ""}
+            </div>
+          </div>
+        `
+      )
+      .join("");
+
+    container.querySelectorAll(".mcq-opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const qIdx = Number(btn.dataset.q);
+        const oIdx = Number(btn.dataset.o);
+        const mcq = unit.mcqs[qIdx];
+        const card = btn.closest(".card");
+        card.querySelectorAll(".mcq-opt").forEach((b) => (b.disabled = true));
+
+        if (oIdx === mcq.answer) {
+          btn.classList.add("correct");
+          correct++;
+        } else {
+          btn.classList.add("wrong");
+          card.querySelector(`.mcq-opt[data-o="${mcq.answer}"]`).classList.add("correct");
+        }
+        document.getElementById(`exp-${qIdx}`).classList.remove("hidden");
+        scoreEl.textContent = `Score: ${correct} / ${unit.mcqs.length}`;
+
+        state.progress[unit.id] = state.progress[unit.id] || { mcqCorrect: 0, mcqTotal: unit.mcqs.length, examplesDone: [] };
+        state.progress[unit.id].mcqCorrect = Math.max(state.progress[unit.id].mcqCorrect || 0, correct);
+        state.progress[unit.id].mcqTotal = unit.mcqs.length;
+        saveProgress();
+        renderSidebar();
+      });
+    });
+  }
+
+  function renderFormulaDrawer() {
+    const body = document.getElementById("drawer-body");
+    body.innerHTML = window.PHYSICS_DATA.units
+      .map(
+        (u) => `
+          <div class="formula-box">
+            <div class="formula-label">${u.track === "mech" ? "MECH" : "E&M"} • Unit ${u.number}: ${u.title}</div>
+            ${u.formulas.map((f) => `<div style="font-family:var(--font-math);font-size:15px;">${formatMath(f.expr)}</div>`).join("")}
+          </div>
+        `
+      )
+      .join("");
+  }
+
+  function renderUnit() {
+    const unit = getUnit(state.unitId);
+    document.getElementById("unit-breadcrumb").textContent = `${unit.track === "mech" ? "Mechanics" : "E & M"} • Unit ${unit.number}`;
+    document.getElementById("unit-title").textContent = unit.title;
+    document.getElementById("unit-weight").textContent = unit.weight;
+
+    renderSidebar();
+    renderConcept(unit);
+    renderExamples(unit);
+    renderQuiz(unit);
+
+    // Activate the correct tab panel so the lab canvas (and other panels)
+    // are actually visible, then start/stop the SimEngine accordingly.
+    switchTab(state.tab);
+  }
+
+  function switchTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${tab}`));
+    if (tab === "lab") {
+      window.SimEngine.start(state.unitId);
+    } else {
+      window.SimEngine.stop();
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".track-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.track = btn.dataset.track;
+        const first = window.PHYSICS_DATA.units.find((u) => u.track === state.track);
+        state.unitId = first.id;
+        renderUnit();
+      });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll(".tier-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        state.crunchMode = false;
+        document.getElementById("crunch-mode-checkbox").checked = false;
+        state.tierFilter = pill.dataset.tier;
+        renderExamples(getUnit(state.unitId));
+      });
+    });
+
+    document.getElementById("crunch-mode-checkbox").addEventListener("change", (e) => {
+      state.crunchMode = e.target.checked;
+      renderExamples(getUnit(state.unitId));
+    });
+
+    document.getElementById("lab-btn-toggle").addEventListener("click", (e) => {
+      const running = window.SimEngine.togglePause();
+      e.target.textContent = running ? "Pause" : "Resume";
+    });
+    document.getElementById("lab-btn-reset").addEventListener("click", () => window.SimEngine.reset());
+
+    document.getElementById("btn-retry-quiz").addEventListener("click", () => renderQuiz(getUnit(state.unitId)));
+
+    document.getElementById("btn-reset-progress").addEventListener("click", () => {
+      state.progress = {};
+      saveProgress();
+      renderUnit();
+    });
+
+    const drawer = document.getElementById("formula-drawer");
+    const backdrop = document.getElementById("drawer-backdrop");
+    const toggleDrawer = (open) => {
+      drawer.classList.toggle("hidden", !open);
+      backdrop.classList.toggle("hidden", !open);
+    };
+    document.getElementById("btn-open-formulas").addEventListener("click", () => toggleDrawer(true));
+    document.getElementById("btn-close-formulas").addEventListener("click", () => toggleDrawer(false));
+    backdrop.addEventListener("click", () => toggleDrawer(false));
+
+    document.getElementById("mobile-menu-btn").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.toggle("open");
+    });
+
+    renderFormulaDrawer();
+    renderUnit();
+
+    // Expose for the mode-switcher IIFE (separate script block)
+    window.state = state;
+    window.renderUnit = renderUnit;
+    window.switchTab = switchTab;
+    window.formatMath = formatMath;
+  });
+})();
+
+  </script>
+  <script>
+  (function() {
+    const modeSpeedrun = document.getElementById('mode-speedrun');
+    const modeLabs = document.getElementById('mode-labs');
+    const labView = document.getElementById('unified-lab-view');
+    const labTitle = document.getElementById('active-lab-title');
+    const backBtn = document.getElementById('btn-back-to-unit');
+    const speedrunNodes = Array.from(document.querySelectorAll('.main-area > :not(.unified-lab-view):not(.modal-backdrop)'));
+
+    // Map each standalone lab file to its built-in SimEngine unit so the
+    // single-file bundle works without any external iframe files.
+    const LAB_TO_UNIT = {
+      'mechanics/friction_lab.html': 'm2',
+      'mechanics/kinematics_lab.html': 'm1',
+      'mechanics/circular_motion_lab.html': 'm6',
+      'mechanics/energy_momentum_lab.html': 'm4',
+      'mechanics/rotation_lab.html': 'm6',
+      'mechanics/oscillations_lab.html': 'm7',
+      'em/electrostatics_lab.html': 'e1',
+      'em/capacitors_lab.html': 'e3',
+      'em/circuits_lab.html': 'e4',
+      'em/magnetism_lab.html': 'e5',
+      'em/induction_lab.html': 'e4',
+      'em/maxwell_em_lab.html': 'e4'
+    };
+
+    function setMode(mode) {
+      const isLabs = mode === 'labs';
+      modeSpeedrun.classList.toggle('active', !isLabs);
+      modeLabs.classList.toggle('active', isLabs);
+      labView.style.display = isLabs ? 'flex' : 'none';
+      speedrunNodes.forEach(el => {
+        el.style.display = isLabs ? 'none' : '';
+      });
+    }
+
+    modeSpeedrun.addEventListener('click', () => setMode('speedrun'));
+
+    // Interactive Labs (12) mode tab -> show the lab hub grid and launch the
+    // first available simulation so the user sees an interactive lab immediately.
+    modeLabs.addEventListener('click', () => {
+      setMode('labs');
+      // Auto-launch the first lab card so something interactive is visible right away
+      const firstCard = document.querySelector('.lab-hub-card');
+      if (firstCard) openLabFromCard(firstCard);
+    });
+
+    backBtn.addEventListener('click', () => setMode('speedrun'));
+
+    // Open a specific lab simulation from a lab card click
+    function openLabFromCard(card) {
+      setMode('speedrun');
+      const unitId = LAB_TO_UNIT[card.dataset.src];
+      if (unitId && window.state && window.renderUnit) {
+        window.state.unitId = unitId;
+        window.state.tab = 'lab';
+        window.renderUnit();
+      }
+      if (labTitle && card.dataset.title) labTitle.textContent = card.dataset.title;
+    }
+
+    document.querySelectorAll('.open-lab-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openLabFromCard(btn.closest('.lab-hub-card'));
+      });
+    });
+
+    // Make the whole lab card clickable (not just the Launch button)
+    document.querySelectorAll('.lab-hub-card').forEach(card => {
+      card.addEventListener('click', () => {
+        openLabFromCard(card);
+      });
+    });
+
+    // Also allow switching track in sidebar to update default lab if already in labs mode
+    document.querySelectorAll('.track-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (labView.style.display !== 'none') {
+          // Just stay in labs mode; the grid already shows all labs
+        }
+      });
+    });
+  })();
+  </script>
+</body>
+</html>
