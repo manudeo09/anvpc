@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Electric Circuits Lab — AP Physics C: E&amp;M Lab</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --panel-alt: #0f172a;
+  --border: #334155;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --purple: #c084fc;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+header {
+  background: #0b1120;
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header h1 { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+header p { font-size: 0.85rem; color: var(--muted); }
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 24px;
+  background: #131c31;
+  border-bottom: 1px solid var(--border);
+}
+.tab-btn {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.tab-btn:hover { border-color: var(--accent); }
+.tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+.workspace {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 18px;
+  padding: 18px 24px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+@media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.card h2 {
+  font-size: 1rem;
+  color: var(--accent);
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+.control-group { margin-bottom: 12px; }
+.control-group label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.control-group label span.val { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+select {
+  width: 100%;
+  background: var(--panel-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 0.86rem;
+}
+.btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.btn {
+  flex: 1;
+  background: var(--accent);
+  color: #0f172a;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.btn.secondary { background: var(--panel-alt); color: var(--text); border: 1px solid var(--border); }
+.btn:hover { opacity: 0.9; }
+.canvas-wrap {
+  position: relative;
+  background: #0b1120;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+canvas { display: block; width: 100%; height: 360px; }
+.readout-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stat-box {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.stat-box .k { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.stat-box .v { font-size: 1.08rem; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.stat-box .v.amber { color: var(--amber); }
+.stat-box .v.red { color: var(--red); }
+.stat-box .v.accent { color: var(--accent); }
+.eq-box {
+  background: #0b1120;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: 'Cascadia Code', 'Fira Code', monospace;
+  font-size: 0.85rem;
+  color: #e2e8f0;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+.nav-hub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #020617;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.nav-pill {
+  background: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.nav-pill.active { background: var(--accent-2); color: #fff; border-color: var(--accent-2); }
+.lab-section { display: none; }
+.lab-section.active { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Electric Circuits Lab</h1>
+    <p>AP Physics C: E&amp;M — RC, Resistors, Kirchhoff &amp; Internal R</p>
+  </div>
+  <div><a class="nav-pill" href="../index.html">← All E&amp;M Labs Hub</a></div>
+</header>
+
+<div class="tabs" id="cr-tabs">
+  <button class="tab-btn active" data-sc="rc">1. RC Circuit (q(t), I(t))</button>
+  <button class="tab-btn" data-sc="res">2. Series &amp; Parallel Resistors</button>
+  <button class="tab-btn" data-sc="kirch">3. Kirchhoff Divider</button>
+  <button class="tab-btn" data-sc="batt">4. Internal Resistance &amp; Power</button>
+</div>
+<div class="workspace">
+  <div class="card">
+    <h2>Parameters</h2>
+    <div id="cr-controls"></div>
+  </div>
+  <div>
+    <div class="canvas-wrap"><canvas id="cr-canvas" width="900" height="360"></canvas></div>
+    <div class="readout-grid" id="cr-readouts"></div>
+    <div class="card">
+      <h2>AP Physics C: E&amp;M Equations &amp; State</h2>
+      <div class="eq-box" id="cr-eq"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+(function(){
+  let sc = 'rc';
+  const P = { R: 1000, C: 500, V: 12, R1: 100, R2: 200, r: 2, mode: 'charge' };
+  const canvas = document.getElementById('cr-canvas'), ctx = canvas.getContext('2d');
+  const controls = document.getElementById('cr-controls'), readouts = document.getElementById('cr-readouts'), eqBox = document.getElementById('cr-eq');
+  function slider(label, min, max, step, val, unit, onCh) {
+    const d = document.createElement('div'); d.className = 'control-group';
+    d.innerHTML = `<label><span>${label}</span><span class="val">${val}${unit}</span></label>
+      <input type="range" min="${min}" max="${max}" step="${step}" value="${val}">`;
+    controls.appendChild(d);
+    d.querySelector('input').addEventListener('input', e => {
+      const n = parseFloat(e.target.value); d.querySelector('.val').textContent = n + unit; onCh(n); draw();
+    });
+  }
+  function renderControls() {
+    controls.innerHTML = '';
+    if (sc === 'rc') {
+      const s = document.createElement('div'); s.className = 'control-group';
+      s.innerHTML = `<label><span>Mode</span></label><select><option value="charge" ${P.mode==='charge'?'selected':''}>Charging</option><option value="discharge" ${P.mode==='discharge'?'selected':''}>Discharging</option></select>`;
+      controls.appendChild(s); s.querySelector('select').addEventListener('change', e => { P.mode = e.target.value; draw(); });
+      slider('Resistance R', 100, 5000, 100, P.R, ' Ω', n => P.R = n);
+      slider('Capacitance C', 100, 2000, 50, P.C, ' μF', n => P.C = n);
+      slider('Battery EMF ε', 1, 24, 1, P.V, ' V', n => P.V = n);
+    } else if (sc === 'res') {
+      slider('R₁', 10, 500, 10, P.R1, ' Ω', n => P.R1 = n);
+      slider('R₂', 10, 500, 10, P.R2, ' Ω', n => P.R2 = n);
+      slider('Voltage V', 1, 30, 1, P.V, ' V', n => P.V = n);
+    } else if (sc === 'kirch') {
+      slider('R₁ (top)', 10, 500, 10, P.R1, ' Ω', n => P.R1 = n);
+      slider('R₂ (bottom)', 10, 500, 10, P.R2, ' Ω', n => P.R2 = n);
+      slider('EMF ε', 5, 30, 1, P.V, ' V', n => P.V = n);
+    } else {
+      slider('Load R', 0.5, 20, 0.5, P.R1/10, ' Ω', n => P.R1 = n*10);
+      slider('Internal r', 0.5, 10, 0.5, P.r, ' Ω', n => P.r = n);
+      slider('EMF ε', 5, 24, 1, P.V, ' V', n => P.V = n);
+    }
+    draw();
+  }
+  function draw() {
+    ctx.clearRect(0,0,900,360);
+    if (sc === 'rc') {
+      const tau = P.R * P.C * 1e-6;
+      const I0 = P.V / P.R;
+      ctx.strokeStyle = '#334155'; ctx.strokeRect(60, 40, 780, 270);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath();
+      for (let i=0; i<=200; i++) {
+        const tNorm = i/200 * 5;
+        const frac = P.mode === 'charge' ? (1 - Math.exp(-tNorm)) : Math.exp(-tNorm);
+        const px = 60 + (i/200)*780, py = 310 - frac*250;
+        if (i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      }
+      ctx.stroke();
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Time Constant τ=RC</div><div class="v accent">${tau.toFixed(2)} s</div></div>
+        <div class="stat-box"><div class="k">Initial I₀ = ε/R</div><div class="v amber">${(I0*1e3).toFixed(2)} mA</div></div>`;
+      eqBox.textContent = P.mode==='charge' ? `q(t) = Cε(1 - e^(-t/τ)) | τ = RC = ${tau.toFixed(2)} s` : `q(t) = Q₀·e^(-t/τ) | I(t) = I₀·e^(-t/τ)`;
+    } else if (sc === 'res') {
+      const Rs = P.R1 + P.R2, Rp = (P.R1*P.R2)/(P.R1+P.R2);
+      readouts.innerHTML = `<div class="stat-box"><div class="k">R_series</div><div class="v accent">${Rs.toFixed(1)} Ω</div></div>
+        <div class="stat-box"><div class="k">R_parallel</div><div class="v amber">${Rp.toFixed(1)} Ω</div></div>
+        <div class="stat-box"><div class="k">I_parallel</div><div class="v">${(P.V/Rp).toFixed(2)} A</div></div>`;
+      eqBox.textContent = `Series: R_eq = R₁+R₂ = ${Rs} Ω | Parallel: R_eq = R₁R₂/(R₁+R₂) = ${Rp.toFixed(1)} Ω`;
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(200, 140, 180, 70); ctx.fillStyle = '#818cf8'; ctx.fillRect(520, 140, 180, 70);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 16px sans-serif'; ctx.fillText(`R₁=${P.R1}Ω`, 250, 180); ctx.fillText(`R₂=${P.R2}Ω`, 570, 180);
+    } else if (sc === 'kirch') {
+      const I = P.V / (P.R1 + P.R2), V1 = I*P.R1, V2 = I*P.R2;
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Current I</div><div class="v accent">${(I*1e3).toFixed(1)} mA</div></div>
+        <div class="stat-box"><div class="k">V₁</div><div class="v amber">${V1.toFixed(2)} V</div></div>
+        <div class="stat-box"><div class="k">V₂</div><div class="v">${V2.toFixed(2)} V</div></div>`;
+      eqBox.textContent = `ε - IR₁ - IR₂ = 0  ⇒  I = ${(I*1e3).toFixed(1)} mA, V₂ = ε·R₂/(R₁+R₂) = ${V2.toFixed(2)} V`;
+      ctx.fillStyle = '#fbbf24'; ctx.fillRect(380, 300 - V1/P.V*220, 50, V1/P.V*220);
+      ctx.fillStyle = '#4ade80'; ctx.fillRect(480, 300 - V2/P.V*220, 50, V2/P.V*220);
+    } else {
+      const R = P.R1/10, I = P.V / (R + P.r), Vt = P.V - I*P.r, Pload = I*I*R;
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Terminal V</div><div class="v accent">${Vt.toFixed(2)} V</div></div>
+        <div class="stat-box"><div class="k">Load Power P</div><div class="v amber">${Pload.toFixed(2)} W</div></div>
+        <div class="stat-box"><div class="k">Max Power at R=r</div><div class="v">${P.r} Ω</div></div>`;
+      eqBox.textContent = `V_term = ε - Ir = ${Vt.toFixed(2)} V | P_load = I²R = ${Pload.toFixed(2)} W`;
+      ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3; ctx.beginPath();
+      for (let i=1; i<=100; i++) {
+        const Rx = i*0.2, px = 80+i*7.4, p = Math.pow(P.V/(Rx+P.r),2)*Rx;
+        const py = 310 - Math.min(250, p*8);
+        if (i===1) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      }
+      ctx.stroke();
+    }
+  }
+  document.querySelectorAll('#cr-tabs .tab-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#cr-tabs .tab-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); sc = b.dataset.sc; renderControls();
+  }));
+  renderControls();
+})();
+
+</script>
+</body>
+</html>

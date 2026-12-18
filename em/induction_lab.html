@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Electromagnetic Induction Lab — AP Physics C: E&amp;M Lab</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --panel-alt: #0f172a;
+  --border: #334155;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --purple: #c084fc;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+header {
+  background: #0b1120;
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header h1 { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+header p { font-size: 0.85rem; color: var(--muted); }
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 24px;
+  background: #131c31;
+  border-bottom: 1px solid var(--border);
+}
+.tab-btn {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.tab-btn:hover { border-color: var(--accent); }
+.tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+.workspace {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 18px;
+  padding: 18px 24px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+@media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.card h2 {
+  font-size: 1rem;
+  color: var(--accent);
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+.control-group { margin-bottom: 12px; }
+.control-group label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.control-group label span.val { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+select {
+  width: 100%;
+  background: var(--panel-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 0.86rem;
+}
+.btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.btn {
+  flex: 1;
+  background: var(--accent);
+  color: #0f172a;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.btn.secondary { background: var(--panel-alt); color: var(--text); border: 1px solid var(--border); }
+.btn:hover { opacity: 0.9; }
+.canvas-wrap {
+  position: relative;
+  background: #0b1120;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+canvas { display: block; width: 100%; height: 360px; }
+.readout-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stat-box {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.stat-box .k { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.stat-box .v { font-size: 1.08rem; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.stat-box .v.amber { color: var(--amber); }
+.stat-box .v.red { color: var(--red); }
+.stat-box .v.accent { color: var(--accent); }
+.eq-box {
+  background: #0b1120;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: 'Cascadia Code', 'Fira Code', monospace;
+  font-size: 0.85rem;
+  color: #e2e8f0;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+.nav-hub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #020617;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.nav-pill {
+  background: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.nav-pill.active { background: var(--accent-2); color: #fff; border-color: var(--accent-2); }
+.lab-section { display: none; }
+.lab-section.active { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Electromagnetic Induction Lab</h1>
+    <p>AP Physics C: E&amp;M — Motional EMF, RL &amp; LC Oscillations</p>
+  </div>
+  <div><a class="nav-pill" href="../index.html">← All E&amp;M Labs Hub</a></div>
+</header>
+
+<div class="tabs" id="in-tabs">
+  <button class="tab-btn active" data-sc="motional">1. Motional EMF (Rail Rod)</button>
+  <button class="tab-btn" data-sc="rl">2. RL Circuit Growth (τ=L/R)</button>
+  <button class="tab-btn" data-sc="lc">3. LC Oscillator (U_E ↔ U_B)</button>
+</div>
+<div class="workspace">
+  <div class="card">
+    <h2>Parameters</h2>
+    <div id="in-controls"></div>
+  </div>
+  <div>
+    <div class="canvas-wrap"><canvas id="in-canvas" width="900" height="360"></canvas></div>
+    <div class="readout-grid" id="in-readouts"></div>
+    <div class="card">
+      <h2>AP Physics C: E&amp;M Equations &amp; State</h2>
+      <div class="eq-box" id="in-eq"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+(function(){
+  let sc = 'motional', t = 0;
+  const P = { B: 0.8, L: 0.6, v: 5, R: 10, ind: 2.0, C: 100 };
+  const canvas = document.getElementById('in-canvas'), ctx = canvas.getContext('2d');
+  const controls = document.getElementById('in-controls'), readouts = document.getElementById('in-readouts'), eqBox = document.getElementById('in-eq');
+  function slider(label, min, max, step, val, unit, onCh) {
+    const d = document.createElement('div'); d.className = 'control-group';
+    d.innerHTML = `<label><span>${label}</span><span class="val">${val}${unit}</span></label>
+      <input type="range" min="${min}" max="${max}" step="${step}" value="${val}">`;
+    controls.appendChild(d);
+    d.querySelector('input').addEventListener('input', e => {
+      const n = parseFloat(e.target.value); d.querySelector('.val').textContent = n + unit; onCh(n);
+    });
+  }
+  function renderControls() {
+    controls.innerHTML = '';
+    if (sc === 'motional') {
+      slider('B-Field', 0.1, 2.0, 0.1, P.B, ' T', n => P.B = n);
+      slider('Rod Length L', 0.2, 2.0, 0.1, P.L, ' m', n => P.L = n);
+      slider('Speed v', 1, 15, 0.5, P.v, ' m/s', n => P.v = n);
+      slider('Resistance R', 1, 50, 1, P.R, ' Ω', n => P.R = n);
+    } else if (sc === 'rl') {
+      slider('Inductance L', 0.2, 10, 0.2, P.ind, ' H', n => P.ind = n);
+      slider('Resistance R', 1, 50, 1, P.R, ' Ω', n => P.R = n);
+    } else {
+      slider('Inductance L', 0.2, 10, 0.2, P.ind, ' H', n => P.ind = n);
+      slider('Capacitance C', 10, 500, 10, P.C, ' μF', n => P.C = n);
+    }
+  }
+  function step(dt) {
+    t += dt;
+    ctx.clearRect(0,0,900,360);
+    if (sc === 'motional') {
+      const emf = P.B * P.L * P.v, I = emf / P.R, Fdrag = I * P.L * P.B;
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(150,100); ctx.lineTo(750,100); ctx.moveTo(150,260); ctx.lineTo(750,260); ctx.stroke();
+      const rx = 200 + ((t*P.v*25)%480);
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(rx,100); ctx.lineTo(rx,260); ctx.stroke();
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Motional EMF</div><div class="v accent">${emf.toFixed(2)} V</div></div>
+        <div class="stat-box"><div class="k">Current I</div><div class="v amber">${I.toFixed(2)} A</div></div>
+        <div class="stat-box"><div class="k">Drag Force F_B</div><div class="v red">${Fdrag.toFixed(2)} N</div></div>`;
+      eqBox.textContent = `ε = BLv = ${emf.toFixed(2)} V | I = ε/R = ${I.toFixed(2)} A | F_B = ILB = B²L²v/R = ${Fdrag.toFixed(2)} N`;
+    } else if (sc === 'rl') {
+      const tau = P.ind / P.R;
+      ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3; ctx.beginPath();
+      for (let i=0; i<=200; i++) {
+        const tn = i/200 * 5, y = 310 - (1-Math.exp(-tn))*240;
+        if (i===0) ctx.moveTo(60+i*3.9,y); else ctx.lineTo(60+i*3.9,y);
+      }
+      ctx.stroke();
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Time Constant τ=L/R</div><div class="v accent">${tau.toFixed(3)} s</div></div>`;
+      eqBox.textContent = `I(t) = (ε/R)(1 - e^(-t/τ)) | τ = L/R = ${tau.toFixed(3)} s`;
+    } else {
+      const w = 1 / Math.sqrt(P.ind * P.C * 1e-6), T = 2*Math.PI/w;
+      const ue = Math.pow(Math.cos(w*t), 2), ub = Math.pow(Math.sin(w*t), 2);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(280, 300 - ue*200, 120, ue*200);
+      ctx.fillStyle = '#fbbf24'; ctx.fillRect(500, 300 - ub*200, 120, ub*200);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('U_E (Cap)', 308, 328); ctx.fillText('U_B (Ind)', 528, 328);
+      readouts.innerHTML = `<div class="stat-box"><div class="k">ω = 1/√(LC)</div><div class="v accent">${w.toFixed(1)} rad/s</div></div>
+        <div class="stat-box"><div class="k">Period T</div><div class="v amber">${(T*1e3).toFixed(1)} ms</div></div>`;
+      eqBox.textContent = `ω = 1/√(LC) = ${w.toFixed(1)} rad/s | U_E + U_B = const`;
+    }
+  }
+  document.querySelectorAll('#in-tabs .tab-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#in-tabs .tab-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); sc = b.dataset.sc; t = 0; renderControls();
+  }));
+  renderControls();
+  let last = performance.now();
+  function loop(now) { step(Math.min(0.05, (now-last)/1000)); last = now; requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+})();
+
+</script>
+</body>
+</html>
