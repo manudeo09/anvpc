@@ -4,68 +4,97 @@
 
 | File | Purpose |
 |------|---------|
-| `anv_physics_single.html` | **Single-file bundle** — everything in one file (CSS, JS, all 12 simulations, all units). Just copy this one file. |
-| `index.html` | Main app (same as above, but part of the folder). |
-| `mechanics/` | 6 standalone lab HTML files (used if you copy the whole folder). |
-| `em/` | 6 standalone lab HTML files (used if you copy the whole folder). |
+| `index_2.html` | **Single-file app (recommended)** — curriculum, unit simulations, all 12 standalone labs (embedded), and the whole UI inlined. Copy this one file anywhere. |
+| `index.html` | Earlier folder-based build (labs open from the sibling folders). |
+| `mechanics/` | 6 standalone lab pages (source of the embedded copies). |
+| `em/` | 6 standalone lab pages (source of the embedded copies). |
 
 ---
 
 ## Quick Start — No Install, No Server, No Internet
 
-### Option 1: Single File (Easiest — recommended for phones)
+**Copy one file: `index_2.html`**
 
-Copy **one file**: `anv_physics_single.html`
+- **Android:** Copy to Downloads → open with Chrome
+- **iPhone / iPad:** Save to Files → tap to open in Safari → Share → *Add to Home Screen*
+- **Laptop (Windows / Mac / Linux):** Double-click the file
 
-- **Android:** Copy to Downloads → open with Chrome (or any browser)
-- **iPhone / iPad:** Copy to Files app → tap to open in Safari
-- **Laptop (Windows/Mac/Linux):** Double-click `anv_physics_single.html`
+No extraction, no zip, no build step, no internet. The 12 lab pages are embedded inside
+the file as encoded payloads and are rendered on demand, so the folder structure is optional.
 
-That's it. No extraction, no zip, no build step, no internet required.
+---
 
-### Option 2: Whole Folder
+## Navigation
 
-Copy the entire `anv_physics/` folder to any device, then open `index.html` in a browser.
+### One place for everything — no separate Labs screen
+Each unit has four tabs: **1. Concept & Formulas · 2. Interactive Lab · 3. Tiered Examples · 4. MCQ Quiz**.
+
+- **2. Interactive Lab** is the home of the simulations. It opens the lab page that matches the
+  unit’s topic, inline:
+  | Unit | Lab that opens |
+  |---|---|
+  | Kinematics | Kinematics Lab |
+  | Force & Translational Dynamics | Friction & Forces Lab |
+  | Work, Energy & Power | Work, Energy & Power Lab **+** Work, Energy & Momentum Lab |
+  | Linear Momentum | Work, Energy & Momentum Lab |
+  | Torque & Rotational Dynamics | Rotation & Torque Lab |
+  | Rotating Systems | Circular Motion & Gravitation Lab |
+  | Oscillations (SHM) | Oscillations (SHM) Lab |
+  | Charges, Fields & Gauss / Electric Potential | Electrostatics Lab |
+  | Conductors & Capacitors | Conductors & Capacitors Lab |
+  | Electric Circuits (RC) | Electric Circuits (RC) Lab |
+  | Magnetic Fields | Magnetic Fields Lab |
+  | Electromagnetic Induction / Maxwell | Induction Lab / Maxwell & EM Waves Lab |
+
+- Inside the tab a small toggle switches between **Lab Page** (the full topic lab) and
+  **Quick Sim** (the lightweight built-in canvas simulation), plus **↻ Restart**.
+- Some units cover two labs; those show an extra row of **topic-lab chips** so you can switch
+  between them without leaving the tab:
+  - Energy & Momentum of Rotating Systems → *Circular Motion & Gravitation* + *Rotation & Torque*
+  - Electric Potential → *Electrostatics* + *Conductors & Capacitors*
+  - Electromagnetic Induction → *Electromagnetic Induction* + *Maxwell & EM Waves*
+- All 12 embedded labs are reachable from a unit; if a unit ever has no lab declared, the tab
+  falls back to the first lab of that track instead of showing a blank page.
+- The **🔬 Related Lab** card at the bottom of *Concept & Formulas* jumps straight into this same tab.
+- Switching track (Mechanics ↔ E&M) or changing unit reloads the matching lab automatically.
+
+### Mobile
+- Bottom navigation bar: **Concept · Lab · Examples · Quiz · Units**
+- Sidebar becomes a drawer (☰ or *Units*), tap outside to close
+- Lab pages fill the phone width and scroll with the page (no nested scrollbars)
+- 44px+ touch targets throughout
 
 ---
 
 ## What Works Offline
 
-- ✅ All 13 Mechanics units (Kinematics → Oscillations)
-- ✅ All 6 E&M units (Charges → Induction)
-- ✅ 60-Second Intuition, Calculus Strategy, Core Formulas
-- ✅ Interactive Labs (12 simulations built in — projectile, incline, energy, momentum, rotation, SHM, electric field, capacitor, RC circuit, magnetic field, etc.)
-- ✅ Tiered Examples with step-by-step reveal
+- ✅ 7 Mechanics units (Kinematics → Oscillations)
+- ✅ 6 E&M units (Charges & Fields → Electromagnetic Induction)
+- ✅ 60-Second Intuition, Calculus Strategy, Core Formulas (with variable inspector)
+- ✅ Each unit’s **Interactive Lab** tab opens its topic lab page inline (all 12 labs, embedded)
+- ✅ **Quick Sim** inside the same tab: per-unit canvas with sliders and live readouts
+- ✅ Tiered Examples with step-by-step reveal + teacher’s notes
 - ✅ MCQ Quiz with scoring
 - ✅ Formula Sheet drawer
-- ✅ Progress tracking (stored locally in your browser)
-- ✅ Mobile & tablet responsive
+- ✅ Progress tracking in `localStorage`
+- ✅ Responsive: phone, tablet, laptop, desktop
 
 ---
 
 ## Platform-Specific Notes
 
 ### Android
-1. Connect phone to PC via USB, or email the file to yourself, or use WhatsApp/Telegram to send it
-2. Save `anv_physics_single.html` to your **Downloads** folder
-3. Open Chrome → tap the three dots → **Downloads** → tap the file
-4. Or use any file manager app → navigate to the file → tap to open
+1. Send the file to the phone (USB, email, WhatsApp, Telegram, Drive)
+2. Save `index_2.html` to **Downloads**
+3. Open Chrome → ⋮ → **Downloads** → tap the file
 
 ### iPhone / iPad
-1. Send the file to yourself (AirDrop from Mac, email, iCloud Drive, etc.)
-2. Save it in the **Files** app
-3. Tap the file → it opens in Safari
-4. To make it feel like an app: tap the **Share** button → **Add to Home Screen**
+1. AirDrop / email / iCloud Drive the file
+2. Save it in the **Files** app → tap it (opens in Safari)
+3. **Share → Add to Home Screen** for an app-like launcher
 
-### Windows Laptop
-1. Copy `anv_physics_single.html` to your Desktop or Documents
-2. Double-click → opens in your default browser (Edge, Chrome, Firefox)
-3. Works completely offline
-
-### Mac Laptop
-1. Copy `anv_physics_single.html` anywhere
-2. Double-click → opens in Safari or Chrome
-3. Works completely offline
+### Windows / Mac / Linux
+Copy the file anywhere and double-click it — it opens in the default browser, fully offline.
 
 ---
 
@@ -73,16 +102,24 @@ Copy the entire `anv_physics/` folder to any device, then open `index.html` in a
 
 | Issue | Fix |
 |-------|-----|
-| File shows as text instead of rendering | Make sure you open it with a browser, not a text editor |
-| Buttons look tiny on phone | Use the single-file version; it has touch-friendly 44px+ targets |
-| Content blank on first load (Mechanics) | This was fixed — refresh the page. If still blank, tap **Reset Progress** then reload |
-| Labs won't open | The single-file bundle uses the built-in simulations; no external files needed |
+| File shows as text | Open it with a browser, not a text editor |
+| A lab appears blank for a second | It is decoding its embedded page from the same file — it renders immediately after |
+| Progress looks wrong | *Reset Progress* in the sidebar footer |
+| Lab looks too small | Use the **Lab Page** toggle (not Quick Sim); it expands to the full lab |
+| The lab's top-left link says “Back to Unit” | Intended: the labs' original “All Labs Hub” link cannot resolve inside the single file, so it is rewired to return to the current unit's Concept tab |
+| Buttons feel small | You are on the older `index.html`; use `index_2.html` |
 
 ---
 
 ## Technical Details
 
-- **Zero external dependencies** — no `<script src=...>`, no `<link href=...>`, no CDN
-- **All data embedded** — curriculum, simulations, and styling are inlined in the HTML
-- **Local storage** — progress is saved in your browser's `localStorage` (clearing browser data will reset progress)
-- **File size:** ~135 KB (single file)
+- **Zero external dependencies** — no `<script src>`, no `<link href>`, no CDN, no fonts to download
+- **Labs embedded** — each lab page is stored base64-encoded in `window.LAB_PAGES` and rendered inline through an `iframe srcdoc` inside the unit’s Interactive Lab tab, so all labs live in this one file
+- **New labs** — any lab listed in `window.LAB_META` but not yet in `window.LAB_PAGES` is loaded from its sibling file (`mechanics/…`, `em/…`) instead. Run `python3 _embed_labs.py` once to bake it into the single file for phone-only copies.
+- **Topic routing** — `unit.relatedLab` maps every unit to its lab page; `loadUnitLabPage()` swaps the page on unit/track change
+- **Offline math formatting** — `formatMath()` turns `p_f`, `x_cm`, `v_max` into proper subscripts without MathJax/KaTeX
+- **Storage** — progress lives in `localStorage`; clearing browser data resets it
+- **File size** — ~345 KB (single self-contained file)
+- **Rebuild note** — if you edit a page in `mechanics/` or `em/`, re-embed it with
+  `python3 _embed_labs.py` (it refreshes the payload block inside `index_2.html`)
+
