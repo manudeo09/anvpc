@@ -3711,8 +3711,18 @@ window.SimEngine = (function () {
     document.getElementById("btn-close-formulas").addEventListener("click", () => toggleDrawer(false));
     backdrop.addEventListener("click", () => toggleDrawer(false));
 
-    document.getElementById("mobile-menu-btn").addEventListener("click", () => {
+    document.getElementById("mobile-menu-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
       document.getElementById("sidebar").classList.toggle("open");
+    });
+
+    // Close sidebar when tapping outside on mobile
+    document.addEventListener("click", (e) => {
+      const sidebar = document.getElementById("sidebar");
+      const menuBtn = document.getElementById("mobile-menu-btn");
+      if (sidebar.classList.contains("open") && !sidebar.contains(e.target) && e.target !== menuBtn) {
+        sidebar.classList.remove("open");
+      }
     });
 
     renderFormulaDrawer();
