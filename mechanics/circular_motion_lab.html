@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Circular Motion & Gravitation Lab — AP Physics C Lab</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --panel-alt: #0f172a;
+  --border: #334155;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --purple: #c084fc;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+header {
+  background: #0b1120;
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+header p {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 24px;
+  background: #131c31;
+  border-bottom: 1px solid var(--border);
+}
+.tab-btn {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.tab-btn:hover { border-color: var(--accent); }
+.tab-btn.active {
+  background: var(--accent);
+  color: #0f172a;
+  border-color: var(--accent);
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 18px;
+  padding: 18px 24px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+@media (max-width: 960px) {
+  .workspace { grid-template-columns: 1fr; }
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.card h2 {
+  font-size: 1rem;
+  color: var(--accent);
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+.control-group {
+  margin-bottom: 12px;
+}
+.control-group label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.control-group label span.val {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+input[type=range] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+select {
+  width: 100%;
+  background: var(--panel-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 0.86rem;
+}
+.btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.btn {
+  flex: 1;
+  background: var(--accent);
+  color: #0f172a;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.btn.secondary {
+  background: var(--panel-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn:hover { opacity: 0.9; }
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 10px;
+  cursor: pointer;
+}
+.canvas-wrap {
+  position: relative;
+  background: #0b1120;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 360px;
+}
+.readout-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stat-box {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.stat-box .k {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.stat-box .v {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+.stat-box .v.amber { color: var(--amber); }
+.stat-box .v.red { color: var(--red); }
+.stat-box .v.accent { color: var(--accent); }
+.eq-box {
+  background: #0b1120;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: 'Cascadia Code', 'Fira Code', monospace;
+  font-size: 0.85rem;
+  color: #e2e8f0;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+.nav-hub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #020617;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.nav-pill {
+  background: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.nav-pill.active {
+  background: var(--accent-2);
+  color: #fff;
+  border-color: var(--accent-2);
+}
+.lab-section { display: none; }
+.lab-section.active { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Circular Motion & Gravitation Lab</h1>
+    <p>AP Physics C: Mechanics — Conical, Banked, Vertical & Orbit</p>
+  </div>
+  <div><a class="nav-pill" href="../index.html">← All Labs Hub</a></div>
+</header>
+
+<div class="tabs" id="cm-tabs">
+  <button class="tab-btn active" data-sc="conical">1. Conical Pendulum</button>
+  <button class="tab-btn" data-sc="banked">2. Banked Curve</button>
+  <button class="tab-btn" data-sc="vertical">3. Vertical Circle</button>
+  <button class="tab-btn" data-sc="orbit">4. Satellite Orbit</button>
+</div>
+<div class="workspace">
+  <div class="card">
+    <h2>Parameters</h2>
+    <div id="cm-controls"></div>
+    <div class="btn-row">
+      <button class="btn" id="cm-play">Pause</button>
+      <button class="btn secondary" id="cm-reset">Reset</button>
+    </div>
+  </div>
+  <div>
+    <div class="canvas-wrap"><canvas id="cm-canvas" width="900" height="360"></canvas></div>
+    <div class="readout-grid" id="cm-readouts"></div>
+    <div class="card">
+      <h2>AP Physics C Equations &amp; State</h2>
+      <div class="eq-box" id="cm-eq"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+(function(){
+  const g = 9.81;
+  let sc = 'conical', playing = true, ang = 0;
+  const P = { m: 2, L: 2.5, theta: 35, r: 50, v: 20 };
+  const canvas = document.getElementById('cm-canvas'), ctx = canvas.getContext('2d');
+  const controls = document.getElementById('cm-controls'), readouts = document.getElementById('cm-readouts'), eqBox = document.getElementById('cm-eq');
+
+  function slider(id, label, min, max, step, val, unit, onCh) {
+    const d = document.createElement('div'); d.className = 'control-group';
+    d.innerHTML = `<label><span>${label}</span><span class="val">${val}${unit}</span></label>
+      <input type="range" min="${min}" max="${max}" step="${step}" value="${val}">`;
+    controls.appendChild(d);
+    d.querySelector('input').addEventListener('input', e => {
+      const n = parseFloat(e.target.value); d.querySelector('.val').textContent = n + unit; onCh(n);
+    });
+  }
+  function renderControls() {
+    controls.innerHTML = '';
+    if (sc === 'conical') {
+      slider('cm-m', 'Mass m', 0.5, 10, 0.5, P.m, ' kg', n => P.m = n);
+      slider('cm-L', 'Length L', 1, 5, 0.1, P.L, ' m', n => P.L = n);
+      slider('cm-th', 'Angle θ', 10, 75, 1, P.theta, '°', n => P.theta = n);
+    } else if (sc === 'banked') {
+      slider('cm-r', 'Curve Radius r', 10, 150, 5, P.r, ' m', n => P.r = n);
+      slider('cm-th', 'Bank Angle θ', 5, 50, 1, P.theta, '°', n => P.theta = n);
+    } else if (sc === 'vertical') {
+      slider('cm-m', 'Mass m', 0.5, 10, 0.5, P.m, ' kg', n => P.m = n);
+      slider('cm-L', 'Radius R', 0.5, 5, 0.1, P.L, ' m', n => P.L = n);
+      slider('cm-v', 'Speed v', 2, 20, 0.5, P.v, ' m/s', n => P.v = n);
+    } else {
+      slider('cm-r', 'Orbit Altitude (scaled)', 20, 150, 5, P.r, '', n => P.r = n);
+    }
+  }
+  function step(dt) {
+    ctx.clearRect(0,0,900,360);
+    if (sc === 'conical') {
+      const th = P.theta * Math.PI/180;
+      const r = P.L * Math.sin(th);
+      const T = P.m * g / Math.cos(th);
+      const omega = Math.sqrt(g / (P.L * Math.cos(th)));
+      const v = omega * r;
+      if (playing) ang += omega * dt;
+      const ox = 450, oy = 50, px = ox + Math.cos(ang)*r*60, py = oy + P.L*Math.cos(th)*70;
+      ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.ellipse(ox, py, r*60, r*18, 0, 0, Math.PI*2); ctx.stroke();
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(px,py); ctx.stroke();
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI*2); ctx.fill();
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Tension T</div><div class="v accent">${T.toFixed(1)} N</div></div>
+        <div class="stat-box"><div class="k">Speed v</div><div class="v">${v.toFixed(2)} m/s</div></div>
+        <div class="stat-box"><div class="k">Radius r</div><div class="v amber">${r.toFixed(2)} m</div></div>
+        <div class="stat-box"><div class="k">Period Tₚ</div><div class="v">${(2*Math.PI/omega).toFixed(2)} s</div></div>`;
+      eqBox.textContent = `T·cos(θ) = mg ⇒ T = ${T.toFixed(1)} N
+T·sin(θ) = mv²/r ⇒ v = √(gL·sinθ·tanθ) = ${v.toFixed(2)} m/s`;
+    } else if (sc === 'banked') {
+      const th = P.theta * Math.PI/180;
+      const vIdeal = Math.sqrt(P.r * g * Math.tan(th));
+      ctx.save(); ctx.translate(300, 260); ctx.rotate(-th);
+      ctx.fillStyle = '#334155'; ctx.fillRect(0, 0, 300, 24);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(115, -40, 70, 40);
+      ctx.restore();
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Frictionless v_ideal</div><div class="v accent">${vIdeal.toFixed(2)} m/s</div></div>
+        <div class="stat-box"><div class="k">Radius r</div><div class="v">${P.r} m</div></div>
+        <div class="stat-box"><div class="k">Bank θ</div><div class="v amber">${P.theta}°</div></div>`;
+      eqBox.textContent = `tan(θ) = v² / (rg)
+v_ideal = √(rg·tanθ) = ${vIdeal.toFixed(2)} m/s`;
+    } else if (sc === 'vertical') {
+      const omega = P.v / P.L;
+      if (playing) ang += omega * dt * 0.4;
+      const Rpx = 110, ox = 450, oy = 180;
+      const px = ox + Rpx*Math.cos(ang), py = oy + Rpx*Math.sin(ang);
+      const Ttop = P.m * (P.v*P.v/P.L - g);
+      const Tbot = P.m * (P.v*P.v/P.L + g);
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ox, oy, Rpx, 0, Math.PI*2); ctx.stroke();
+      ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(px,py); ctx.stroke();
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI*2); ctx.fill();
+      readouts.innerHTML = `<div class="stat-box"><div class="k">T at Top</div><div class="v ${Ttop<0?'red':'accent'}">${Ttop.toFixed(1)} N</div></div>
+        <div class="stat-box"><div class="k">T at Bottom</div><div class="v amber">${Tbot.toFixed(1)} N</div></div>
+        <div class="stat-box"><div class="k">v_min at Top</div><div class="v">${Math.sqrt(g*P.L).toFixed(2)} m/s</div></div>`;
+      eqBox.textContent = `T_top = m(v²/R - g) = ${Ttop.toFixed(1)} N
+T_bot = m(v²/R + g) = ${Tbot.toFixed(1)} N | v_crit = √(gR)`;
+    } else {
+      const Rpx = 50 + P.r * 0.85;
+      const omega = 80 / Math.pow(Rpx, 1.5);
+      if (playing) ang += omega * dt * 15;
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(450, 180, 26, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.arc(450, 180, Rpx, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(450+Rpx*Math.cos(ang), 180+Rpx*Math.sin(ang), 7, 0, Math.PI*2); ctx.fill();
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Orbit Radius</div><div class="v accent">${P.r} units</div></div>
+        <div class="stat-box"><div class="k">Kepler's Law</div><div class="v">T² ∝ r³</div></div>`;
+      eqBox.textContent = `GMm / r² = mv² / r  ⇒  v = √(GM / r)
+T = 2π√(r³ / GM)`;
+    }
+  }
+  document.querySelectorAll('#cm-tabs .tab-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#cm-tabs .tab-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); sc = b.dataset.sc; ang = 0; renderControls();
+  }));
+  document.getElementById('cm-play').addEventListener('click', e => { playing = !playing; e.target.textContent = playing ? 'Pause' : 'Play'; });
+  document.getElementById('cm-reset').addEventListener('click', () => { ang = 0; });
+  renderControls();
+  let last = performance.now();
+  function loop(now) { step(Math.min(0.05, (now-last)/1000)); last = now; requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Friction & Forces Lab — AP Physics C Lab</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --panel-alt: #0f172a;
+  --border: #334155;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --purple: #c084fc;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+header {
+  background: #0b1120;
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+header p {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 24px;
+  background: #131c31;
+  border-bottom: 1px solid var(--border);
+}
+.tab-btn {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.tab-btn:hover { border-color: var(--accent); }
+.tab-btn.active {
+  background: var(--accent);
+  color: #0f172a;
+  border-color: var(--accent);
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 18px;
+  padding: 18px 24px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+@media (max-width: 960px) {
+  .workspace { grid-template-columns: 1fr; }
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.card h2 {
+  font-size: 1rem;
+  color: var(--accent);
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+.control-group {
+  margin-bottom: 12px;
+}
+.control-group label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.control-group label span.val {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+input[type=range] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+select {
+  width: 100%;
+  background: var(--panel-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 0.86rem;
+}
+.btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.btn {
+  flex: 1;
+  background: var(--accent);
+  color: #0f172a;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.btn.secondary {
+  background: var(--panel-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn:hover { opacity: 0.9; }
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 10px;
+  cursor: pointer;
+}
+.canvas-wrap {
+  position: relative;
+  background: #0b1120;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 360px;
+}
+.readout-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stat-box {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.stat-box .k {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.stat-box .v {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+.stat-box .v.amber { color: var(--amber); }
+.stat-box .v.red { color: var(--red); }
+.stat-box .v.accent { color: var(--accent); }
+.eq-box {
+  background: #0b1120;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: 'Cascadia Code', 'Fira Code', monospace;
+  font-size: 0.85rem;
+  color: #e2e8f0;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+.nav-hub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #020617;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.nav-pill {
+  background: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.nav-pill.active {
+  background: var(--accent-2);
+  color: #fff;
+  border-color: var(--accent-2);
+}
+.lab-section { display: none; }
+.lab-section.active { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Friction & Forces Lab</h1>
+    <p>AP Physics C: Mechanics — 4 Interactive Scenarios</p>
+  </div>
+  <div><a class="nav-pill" href="../index.html">← All Labs Hub</a></div>
+</header>
+
+<div class="tabs" id="fr-tabs">
+  <button class="tab-btn active" data-sc="horiz">1. Horizontal (Angled Force)</button>
+  <button class="tab-btn" data-sc="stack">2. Block on Block (2 Surfaces)</button>
+  <button class="tab-btn" data-sc="incline">3. Inclined Plane</button>
+  <button class="tab-btn" data-sc="atwood">4. Modified Atwood Machine</button>
+</div>
+<div class="workspace">
+  <div class="card">
+    <h2>Parameters</h2>
+    <div id="fr-controls"></div>
+    <label class="toggle-row"><input type="checkbox" id="fr-fbd" checked /> Show Free Body Diagram (FBD)</label>
+    <div class="btn-row">
+      <button class="btn" id="fr-play">Pause</button>
+      <button class="btn secondary" id="fr-reset">Reset</button>
+    </div>
+  </div>
+  <div>
+    <div class="canvas-wrap"><canvas id="fr-canvas" width="900" height="360"></canvas></div>
+    <div class="readout-grid" id="fr-readouts"></div>
+    <div class="card">
+      <h2>AP Physics C Equations &amp; State</h2>
+      <div class="eq-box" id="fr-eq"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+(function(){
+  const g = 9.81;
+  let sc = 'horiz', playing = true, t = 0, x = 0, v = 0;
+  const P = {
+    m: 5, m2: 10, F: 30, theta: 25, mus: 0.45, muk: 0.30, mus2: 0.25, muk2: 0.18, pull: 'bottom'
+  };
+  const canvas = document.getElementById('fr-canvas');
+  const ctx = canvas.getContext('2d');
+  const controls = document.getElementById('fr-controls');
+  const readouts = document.getElementById('fr-readouts');
+  const eqBox = document.getElementById('fr-eq');
+  const fbdChk = document.getElementById('fr-fbd');
+
+  function slider(id, label, min, max, step, val, unit, onCh) {
+    const d = document.createElement('div'); d.className = 'control-group';
+    d.innerHTML = `<label><span>${label}</span><span class="val" id="v-${id}">${val}${unit}</span></label>
+      <input type="range" min="${min}" max="${max}" step="${step}" value="${val}" id="${id}">`;
+    controls.appendChild(d);
+    d.querySelector('input').addEventListener('input', e => {
+      const n = parseFloat(e.target.value);
+      d.querySelector('.val').textContent = n + unit;
+      onCh(n);
+    });
+  }
+
+  function renderControls() {
+    controls.innerHTML = '';
+    if (sc === 'horiz') {
+      slider('fr-m', 'Mass m', 1, 20, 0.5, P.m, ' kg', n => P.m = n);
+      slider('fr-F', 'Applied Force F', 0, 120, 1, P.F, ' N', n => P.F = n);
+      slider('fr-th', 'Angle θ', 0, 60, 1, P.theta, '°', n => P.theta = n);
+      slider('fr-mus', 'Static μs', 0, 1, 0.01, P.mus, '', n => P.mus = n);
+      slider('fr-muk', 'Kinetic μk', 0, 1, 0.01, P.muk, '', n => P.muk = n);
+    } else if (sc === 'stack') {
+      const selDiv = document.createElement('div'); selDiv.className = 'control-group';
+      selDiv.innerHTML = `<label><span>Pulling Block</span></label>
+        <select id="fr-pull"><option value="bottom" ${P.pull==='bottom'?'selected':''}>Bottom Block (m₂)</option>
+        <option value="top" ${P.pull==='top'?'selected':''}>Top Block (m₁)</option></select>`;
+      controls.appendChild(selDiv);
+      selDiv.querySelector('select').addEventListener('change', e => P.pull = e.target.value);
+      slider('fr-m1', 'Top Mass m₁', 1, 15, 0.5, P.m, ' kg', n => P.m = n);
+      slider('fr-m2', 'Bottom Mass m₂', 2, 25, 0.5, P.m2, ' kg', n => P.m2 = n);
+      slider('fr-F', 'Applied Force F', 0, 150, 1, P.F, ' N', n => P.F = n);
+      slider('fr-mus', 'Between Blocks μs₁', 0, 1, 0.01, P.mus, '', n => P.mus = n);
+      slider('fr-muk2', 'Floor μk₂', 0, 0.8, 0.01, P.muk2, '', n => P.muk2 = n);
+    } else if (sc === 'incline') {
+      slider('fr-m', 'Mass m', 1, 20, 0.5, P.m, ' kg', n => P.m = n);
+      slider('fr-th', 'Incline Angle θ', 5, 65, 1, P.theta, '°', n => P.theta = n);
+      slider('fr-F', 'Parallel Force F∥ (up +)', -60, 120, 1, P.F, ' N', n => P.F = n);
+      slider('fr-mus', 'Static μs', 0, 1, 0.01, P.mus, '', n => P.mus = n);
+      slider('fr-muk', 'Kinetic μk', 0, 1, 0.01, P.muk, '', n => P.muk = n);
+    } else {
+      slider('fr-m1', 'Table Mass m₁', 1, 20, 0.5, P.m, ' kg', n => P.m = n);
+      slider('fr-m2', 'Hanging Mass m₂', 0.5, 20, 0.5, P.m2, ' kg', n => P.m2 = n);
+      slider('fr-mus', 'Static μs', 0, 1, 0.01, P.mus, '', n => P.mus = n);
+      slider('fr-muk', 'Kinetic μk', 0, 1, 0.01, P.muk, '', n => P.muk = n);
+    }
+  }
+
+  function arrow(x1, y1, x2, y2, color, label) {
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    if (len < 4) return;
+    const ang = Math.atan2(dy, dx);
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 8*Math.cos(ang-0.45), y2 - 8*Math.sin(ang-0.45));
+    ctx.lineTo(x2 - 8*Math.cos(ang+0.45), y2 - 8*Math.sin(ang+0.45));
+    ctx.closePath(); ctx.fill();
+    if (label) { ctx.font = 'bold 12px sans-serif'; ctx.fillText(label, x2 + 6, y2 - 4); }
+  }
+
+  function solve() {
+    if (sc === 'horiz') {
+      const th = P.theta * Math.PI/180;
+      const Fx = P.F * Math.cos(th), Fy = P.F * Math.sin(th);
+      const N = Math.max(0, P.m * g - Fy);
+      const fsMax = P.mus * N, fk = P.muk * N;
+      const lift = Fy >= P.m * g;
+      let a = 0, f = 0, state = 'Static';
+      if (lift) { state = 'Lift-off'; f = 0; a = Fx / P.m; }
+      else if (Fx > fsMax) { state = 'Kinetic (Sliding)'; f = fk; a = (Fx - fk) / P.m; }
+      else { f = Fx; a = 0; }
+      return { N, Fx, Fy, fsMax, fk, f, a, state, lift };
+    } else if (sc === 'stack') {
+      const m1 = P.m, m2 = P.m2;
+      const f1Max = P.mus * m1 * g;
+      const f2k = P.muk2 * (m1 + m2) * g;
+      const f2s = P.muk2 * (m1 + m2) * g;
+      let a1 = 0, a2 = 0, slip = false, state = 'Moving Together';
+      if (P.F <= f2s) { state = 'Stationary'; }
+      else {
+        const aTogether = (P.F - f2k) / (m1 + m2);
+        if (P.pull === 'bottom') {
+          if (m1 * aTogether <= f1Max) { a1 = a2 = aTogether; state = 'No Slip (Together)'; }
+          else { slip = true; state = 'Slipping!'; a1 = f1Max / m1; a2 = (P.F - f2k - f1Max) / m2; }
+        } else {
+          if (m2 * aTogether + f2k <= f1Max) { a1 = a2 = aTogether; state = 'No Slip (Together)'; }
+          else { slip = true; state = 'Slipping!'; a1 = (P.F - f1Max) / m1; a2 = Math.max(0, (f1Max - f2k) / m2); }
+        }
+      }
+      return { f1Max, f2k, a1, a2, slip, state };
+    } else if (sc === 'incline') {
+      const th = P.theta * Math.PI/180;
+      const N = P.m * g * Math.cos(th);
+      const Wpar = P.m * g * Math.sin(th);
+      const netDrive = P.F - Wpar;
+      const fsMax = P.mus * N, fk = P.muk * N;
+      const thCrit = Math.atan(P.mus) * 180 / Math.PI;
+      let a = 0, f = 0, state = 'Static';
+      if (Math.abs(netDrive) > fsMax) {
+        const dir = Math.sign(netDrive);
+        f = -dir * fk;
+        a = (netDrive + f) / P.m;
+        state = dir > 0 ? 'Sliding Up' : 'Sliding Down';
+      } else { f = -netDrive; }
+      return { N, Wpar, fsMax, fk, f, a, thCrit, state };
+    } else {
+      const m1 = P.m, m2 = P.m2;
+      const fsMax = P.mus * m1 * g, fk = P.muk * m1 * g;
+      const m2Crit = P.mus * m1;
+      let a = 0, T = m2 * g, state = 'Static';
+      if (m2 * g > fsMax) {
+        state = 'Accelerating';
+        a = (m2 * g - fk) / (m1 + m2);
+        T = m2 * (g - a);
+      }
+      return { fsMax, fk, m2Crit, a, T, state };
+    }
+  }
+
+  function step(dt) {
+    const r = solve();
+    if (playing) {
+      t += dt;
+      const acc = sc === 'stack' ? r.a2 : r.a;
+      v += acc * dt;
+      x = (x + v * dt * 22);
+      if (x > 340 || x < -140) { x = 0; v = 0; }
+    }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const showFBD = fbdChk.checked;
+
+    if (sc === 'horiz') {
+      ctx.fillStyle = '#334155'; ctx.fillRect(0, 260, 900, 100);
+      const bx = 260 + x * 0.6, by = 200;
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(bx, by, 90, 60);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif'; ctx.fillText(`${P.m} kg`, bx+26, by+35);
+      if (showFBD) {
+        const cx = bx+45, cy = by+30, th = P.theta * Math.PI/180;
+        arrow(cx, cy, cx + P.F*1.2*Math.cos(th), cy - P.F*1.2*Math.sin(th), '#fbbf24', 'F');
+        arrow(cx, cy, cx - r.f*1.4, cy, '#f87171', 'f');
+        arrow(cx, cy, cx, cy - r.N*0.9, '#4ade80', 'N');
+        arrow(cx, cy, cx, cy + P.m*g*0.9, '#c084fc', 'mg');
+      }
+      readouts.innerHTML = `
+        <div class="stat-box"><div class="k">State</div><div class="v ${r.a>0?'amber':''}">${r.state}</div></div>
+        <div class="stat-box"><div class="k">Normal Force N</div><div class="v accent">${r.N.toFixed(1)} N</div></div>
+        <div class="stat-box"><div class="k">Friction f</div><div class="v">${r.f.toFixed(1)} N</div></div>
+        <div class="stat-box"><div class="k">Acceleration a</div><div class="v amber">${r.a.toFixed(2)} m/s²</div></div>`;
+      eqBox.textContent = `N = mg - F·sin(θ) = ${r.N.toFixed(1)} N
+Fₓ = F·cos(θ) = ${r.Fx.toFixed(1)} N | fₛ,max = μₛN = ${r.fsMax.toFixed(1)} N
+ΣFₓ = ma  ⇒  a = ${r.a.toFixed(2)} m/s²`;
+    } else if (sc === 'stack') {
+      ctx.fillStyle = '#334155'; ctx.fillRect(0, 270, 900, 90);
+      const bx2 = 250 + x * 0.6, by2 = 210;
+      const bx1 = bx2 + (r.slip ? Math.sin(t*2)*20 : 15), by1 = 155;
+      ctx.fillStyle = '#818cf8'; ctx.fillRect(bx2, by2, 130, 60);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(bx1, by1, 80, 55);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px sans-serif';
+      ctx.fillText(`m₂=${P.m2}kg`, bx2+34, by2+35); ctx.fillText(`m₁=${P.m}kg`, bx1+14, by1+32);
+      if (showFBD) {
+        const py = P.pull === 'bottom' ? by2+30 : by1+28;
+        const px = P.pull === 'bottom' ? bx2+130 : bx1+80;
+        arrow(px, py, px + P.F*0.8, py, '#fbbf24', 'F');
+        arrow(bx2+65, by2+60, bx2+65 - r.f2k*0.9, by2+60, '#f87171', 'f₂');
+        arrow(bx1+40, by1+55, bx1+40 + (P.pull==='bottom'?1:-1)*r.f1Max*0.9, by1+55, '#4ade80', 'f₁');
+      }
+      readouts.innerHTML = `
+        <div class="stat-box"><div class="k">State</div><div class="v ${r.slip?'red':''}">${r.state}</div></div>
+        <div class="stat-box"><div class="k">a₁ (Top)</div><div class="v accent">${r.a1.toFixed(2)} m/s²</div></div>
+        <div class="stat-box"><div class="k">a₂ (Bottom)</div><div class="v amber">${r.a2.toFixed(2)} m/s²</div></div>
+        <div class="stat-box"><div class="k">f₁,max</div><div class="v">${r.f1Max.toFixed(1)} N</div></div>`;
+      eqBox.textContent = `f₁,max = μs₁·m₁g = ${r.f1Max.toFixed(1)} N | f₂,k = μk₂(m₁+m₂)g = ${r.f2k.toFixed(1)} N
+Pulling: ${P.pull} block | Slipping: ${r.slip ? 'YES' : 'NO'}
+a₁ = ${r.a1.toFixed(2)} m/s²,  a₂ = ${r.a2.toFixed(2)} m/s²`;
+    } else if (sc === 'incline') {
+      const th = P.theta * Math.PI/180;
+      ctx.save();
+      ctx.translate(220, 290);
+      ctx.fillStyle = '#334155';
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(440,0); ctx.lineTo(440, -440*Math.tan(th)); ctx.closePath(); ctx.fill();
+      ctx.rotate(-th);
+      const bx = 180 + x*0.4;
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(bx, -55, 80, 55);
+      if (showFBD) {
+        arrow(bx+40, -27, bx+40, -27-r.N*0.8, '#4ade80', 'N');
+        arrow(bx+40, -27, bx+40+P.F*0.8, -27, '#fbbf24', 'F∥');
+        arrow(bx+40, -27, bx+40+r.f*0.9, -27, '#f87171', 'f');
+      }
+      ctx.restore();
+      readouts.innerHTML = `
+        <div class="stat-box"><div class="k">State</div><div class="v">${r.state}</div></div>
+        <div class="stat-box"><div class="k">Critical θᶜ</div><div class="v accent">${r.thCrit.toFixed(1)}°</div></div>
+        <div class="stat-box"><div class="k">Friction f</div><div class="v">${r.f.toFixed(1)} N</div></div>
+        <div class="stat-box"><div class="k">Acceleration a</div><div class="v amber">${r.a.toFixed(2)} m/s²</div></div>`;
+      eqBox.textContent = `mg·sin(θ) = ${r.Wpar.toFixed(1)} N | N = mg·cos(θ) = ${r.N.toFixed(1)} N
+θᶜ = arctan(μₛ) = ${r.thCrit.toFixed(1)}°
+a = (F∥ - mg·sinθ + f) / m = ${r.a.toFixed(2)} m/s²`;
+    } else {
+      ctx.fillStyle = '#334155'; ctx.fillRect(80, 170, 460, 22);
+      ctx.beginPath(); ctx.arc(550, 165, 18, 0, Math.PI*2); ctx.fillStyle = '#64748b'; ctx.fill();
+      const bx1 = 220 + x*0.45;
+      const by2 = 210 + x*0.35;
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(bx1+70, 145); ctx.lineTo(550, 147); ctx.lineTo(568, 165); ctx.lineTo(568, by2); ctx.stroke();
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(bx1, 120, 70, 50);
+      ctx.fillStyle = '#818cf8'; ctx.fillRect(548, by2, 40, 40);
+      readouts.innerHTML = `
+        <div class="stat-box"><div class="k">State</div><div class="v">${r.state}</div></div>
+        <div class="stat-box"><div class="k">Tension T</div><div class="v accent">${r.T.toFixed(1)} N</div></div>
+        <div class="stat-box"><div class="k">Min m₂ to Slide</div><div class="v">${r.m2Crit.toFixed(2)} kg</div></div>
+        <div class="stat-box"><div class="k">Acceleration a</div><div class="v amber">${r.a.toFixed(2)} m/s²</div></div>`;
+      eqBox.textContent = `m₂,crit = μₛ·m₁ = ${r.m2Crit.toFixed(2)} kg
+a = (m₂g - μₖm₁g) / (m₁ + m₂) = ${r.a.toFixed(2)} m/s²
+T = m₂(g - a) = ${r.T.toFixed(1)} N`;
+    }
+  }
+
+  document.querySelectorAll('#fr-tabs .tab-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#fr-tabs .tab-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); sc = b.dataset.sc; x = 0; v = 0; renderControls();
+  }));
+  document.getElementById('fr-play').addEventListener('click', e => { playing = !playing; e.target.textContent = playing ? 'Pause' : 'Play'; });
+  document.getElementById('fr-reset').addEventListener('click', () => { t = 0; x = 0; v = 0; });
+  renderControls();
+  let last = performance.now();
+  function loop(now) { step(Math.min(0.05, (now-last)/1000)); last = now; requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+})();
+
+</script>
+</body>
+</html>

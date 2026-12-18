@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AP Physics C Lab: Work, Energy & Power</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --k: #22c55e;
+      --ug: #38bdf8;
+      --us: #a855f7;
+      --eth: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel-2);
+    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #062033; border-color: var(--accent); }
+    main {
+      max-width: 1180px;
+      margin: 20px auto;
+      padding: 0 20px 32px;
+      display: grid;
+      gap: 18px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .top-grid {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .top-grid { grid-template-columns: 1fr; }
+    }
+    canvas {
+      width: 100%;
+      height: 280px;
+      display: block;
+      background: var(--panel-2);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .slider-group { margin-bottom: 10px; }
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-wrap { margin-bottom: 12px; }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .bar-bg {
+      height: 16px;
+      background: var(--panel-2);
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill { height: 100%; width: 0%; transition: width 0.04s linear; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .note {
+      background: var(--panel-2);
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>AP Physics C: Work, Energy &amp; Power Lab</h1>
+      <p>Spring launch (Uₛ = ½kx²), curved hill (U₉ = mgh), non-conservative friction (Wₙc), and power (P = F·v)</p>
+    </div>
+    <div class="presets">
+      <button onclick="applyPreset('ideal')">Ideal (No Friction)</button>
+      <button onclick="applyPreset('peak')">Barely Clears Hill</button>
+      <button onclick="applyPreset('stop')">Friction Stop</button>
+      <button onclick="applyPreset('rollback')">Rolls Back</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="top-grid">
+      <section class="card">
+        <canvas id="track" width="760" height="280"></canvas>
+        <div class="controls-bar">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="playBtn" class="primary" onclick="togglePlay()">Launch</button>
+            <button onclick="stepSim()">Step +0.01s</button>
+            <button onclick="resetSim()">Reset</button>
+          </div>
+          <span style="color:var(--muted); font-size:0.86rem;">
+            Track: x = 0–1.5 m (Spring) | 3.0–7.0 m (Hill) | 8.0–12.0 m (Friction Patch)
+          </span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 style="margin-top:0;">Live Energy Bar Chart</h3>
+        <div class="bar-wrap">
+          <div class="bar-label"><span>Kinetic Energy (K)</span><span id="kBarVal">0.0 J</span></div>
+          <div class="bar-bg"><div id="kBar" class="bar-fill" style="background:var(--k);"></div></div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-label"><span>Gravitational PE (U₉)</span><span id="ugBarVal">0.0 J</span></div>
+          <div class="bar-bg"><div id="ugBar" class="bar-fill" style="background:var(--ug);"></div></div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-label"><span>Spring PE (Uₛ)</span><span id="usBarVal">0.0 J</span></div>
+          <div class="bar-bg"><div id="usBar" class="bar-fill" style="background:var(--us);"></div></div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-label"><span>Thermal Energy (Eₜₕ = -Wₙc)</span><span id="ethBarVal">0.0 J</span></div>
+          <div class="bar-bg"><div id="ethBar" class="bar-fill" style="background:var(--eth);"></div></div>
+        </div>
+        <div class="note">
+          <strong>E_total (conserved):</strong> <span id="eTotOut">0.00 J</span><br />
+          <strong>E_mech (K + U₉ + Uₛ):</strong> <span id="eMechOut">0.00 J</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="grid-3">
+      <div class="card">
+        <h3>Cart &amp; Spring Launcher</h3>
+        <div class="slider-group">
+          <label><span>Mass m (kg)</span><span id="mVal">2.0</span></label>
+          <input type="range" id="m" min="0.5" max="5" step="0.1" value="2.0" />
+        </div>
+        <div class="slider-group">
+          <label><span>Spring Constant k (N/m)</span><span id="kVal">160</span></label>
+          <input type="range" id="k" min="40" max="400" step="10" value="160" />
+        </div>
+        <div class="slider-group">
+          <label><span>Compression Δx (m)</span><span id="dxVal">0.80</span></label>
+          <input type="range" id="dx" min="0.1" max="1.2" step="0.05" value="0.80" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Track Profile</h3>
+        <div class="slider-group">
+          <label><span>Hill Height h_max (m)</span><span id="hVal">1.80</span></label>
+          <input type="range" id="h" min="0" max="3.5" step="0.1" value="1.8" />
+        </div>
+        <div class="slider-group">
+          <label><span>Rough Patch μₖ</span><span id="muVal">0.25</span></label>
+          <input type="range" id="mu" min="0" max="0.8" step="0.02" value="0.25" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>AP Physics C Check</h3>
+        <div class="note" style="margin-top:0;">
+          Minimum launch compression to clear the hill (no friction):
+          <br />
+          <code>½k(Δx)² = mgh_max</code>
+          <br />
+          Required Δx: <strong id="reqDxOut">0.00 m</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Live Telemetry</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Position x (m)</th>
+            <th>Height y (m)</th>
+            <th>Speed |v| (m/s)</th>
+            <th>Instantaneous Power P = F·v (W)</th>
+            <th>Work by Friction Wₙc (J)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td id="xOut">0.00</td>
+            <td id="yOut">0.00</td>
+            <td id="vOut">0.00</td>
+            <td id="pOut">0.00</td>
+            <td id="wncOut">0.00</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("track");
+    const ctx = canvas.getContext("2d");
+
+    const g = 9.81;
+    const TRACK_LEN = 12.0; // meters
+    const HILL_START = 3.0;
+    const HILL_END = 7.0;
+    const ROUGH_START = 8.0;
+    const SPRING_EQ = 1.5;
+
+    let state = {
+      running: false,
+      x: 0.7,
+      v: 0,
+      eth: 0,
+      eTotal: 0,
+      m: 2.0,
+      k: 160,
+      dx: 0.8,
+      hMax: 1.8,
+      mu: 0.25,
+      lastPower: 0
+    };
+
+    function hillHeight(x, hMax) {
+      if (x <= HILL_START || x >= HILL_END) return 0;
+      const u = (x - HILL_START) / (HILL_END - HILL_START);
+      return hMax * Math.sin(Math.PI * u) ** 2;
+    }
+
+    function hillSlope(x, hMax) {
+      if (x <= HILL_START || x >= HILL_END) return 0;
+      const L = HILL_END - HILL_START;
+      const u = (x - HILL_START) / L;
+      return hMax * (Math.PI / L) * Math.sin(2 * Math.PI * u);
+    }
+
+    function syncInputs() {
+      state.m = parseFloat(document.getElementById("m").value);
+      state.k = parseFloat(document.getElementById("k").value);
+      state.dx = parseFloat(document.getElementById("dx").value);
+      state.hMax = parseFloat(document.getElementById("h").value);
+      state.mu = parseFloat(document.getElementById("mu").value);
+
+      document.getElementById("mVal").textContent = state.m.toFixed(1);
+      document.getElementById("kVal").textContent = state.k.toFixed(0);
+      document.getElementById("dxVal").textContent = state.dx.toFixed(2);
+      document.getElementById("hVal").textContent = state.hMax.toFixed(2);
+      document.getElementById("muVal").textContent = state.mu.toFixed(2);
+
+      const reqDx = Math.sqrt((2 * state.m * g * state.hMax) / state.k);
+      document.getElementById("reqDxOut").textContent = `${reqDx.toFixed(2)} m`;
+    }
+
+    function resetSim() {
+      syncInputs();
+      state.running = false;
+      state.x = SPRING_EQ - state.dx;
+      state.v = 0;
+      state.eth = 0;
+      state.lastPower = 0;
+      state.eTotal = 0.5 * state.k * state.dx ** 2;
+      document.getElementById("playBtn").textContent = "Launch";
+      updateUI();
+      draw();
+    }
+
+    function applyPreset(name) {
+      const presets = {
+        ideal:    { m: 2.0, k: 160, dx: 0.85, h: 1.8, mu: 0.00 },
+        peak:     { m: 2.0, k: 160, dx: 0.67, h: 1.8, mu: 0.00 },
+        stop:     { m: 2.0, k: 220, dx: 0.85, h: 1.5, mu: 0.40 },
+        rollback: { m: 2.0, k: 160, dx: 0.55, h: 2.0, mu: 0.00 }
+      };
+      const p = presets[name];
+      document.getElementById("m").value = p.m;
+      document.getElementById("k").value = p.k;
+      document.getElementById("dx").value = p.dx;
+      document.getElementById("h").value = p.h;
+      document.getElementById("mu").value = p.mu;
+      resetSim();
+    }
+
+    function stepPhysics(dt) {
+      const { m, k, hMax, mu } = state;
+      const slope = hillSlope(state.x, hMax);
+      const cosT = 1 / Math.sqrt(1 + slope * slope);
+      const sinT = slope * cosT;
+
+      // Tangential forces
+      let fSpring = 0;
+      if (state.x < SPRING_EQ) {
+        fSpring = k * (SPRING_EQ - state.x);
+      }
+      const fGrav = -m * g * sinT;
+      let fFric = 0;
+      if (state.x >= ROUGH_START && Math.abs(state.v) > 0.001) {
+        fFric = -mu * m * g * Math.sign(state.v);
+      }
+
+      const fNet = fSpring + fGrav + fFric;
+      const a = fNet / m;
+      const prevV = state.v;
+      state.v += a * dt;
+
+      // Stop cleanly on rough patch if friction reverses velocity near zero
+      if (state.x >= ROUGH_START && Math.sign(prevV) !== Math.sign(state.v) && Math.abs(prevV) < 0.2) {
+        state.v = 0;
+      }
+
+      const ds = Math.abs(state.v * dt) / cosT;
+      if (state.x >= ROUGH_START && Math.abs(state.v) > 0) {
+        state.eth += mu * m * g * ds;
+      }
+
+      state.x += state.v * cosT * dt;
+      state.lastPower = fNet * state.v;
+
+      // Boundaries
+      if (state.x < 0.1) { state.x = 0.1; state.v = Math.abs(state.v) * 0.8; }
+      if (state.x > TRACK_LEN - 0.15) {
+        state.x = TRACK_LEN - 0.15;
+        state.v = 0;
+        state.running = false;
+        document.getElementById("playBtn").textContent = "Launch";
+      }
+    }
+
+    function toPxX(x) { return 30 + (x / TRACK_LEN) * (canvas.width - 60); }
+    function toPxY(y) { return canvas.height - 42 - y * 48; }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Rough patch highlight
+      const rx1 = toPxX(ROUGH_START);
+      const rx2 = toPxX(TRACK_LEN);
+      ctx.fillStyle = "rgba(239, 68, 68, 0.22)";
+      ctx.fillRect(rx1, toPxY(0) - 6, rx2 - rx1, 14);
+
+      // Track curve
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      for (let x = 0; x <= TRACK_LEN; x += 0.05) {
+        const px = toPxX(x);
+        const py = toPxY(hillHeight(x, state.hMax));
+        if (x === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Spring coils
+      const wallX = toPxX(0);
+      const cartX = toPxX(Math.min(state.x, SPRING_EQ));
+      const springY = toPxY(0) - 14;
+      ctx.strokeStyle = "#a855f7";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      const coils = 10;
+      ctx.moveTo(wallX, springY);
+      for (let i = 1; i < coils; i++) {
+        const cx = wallX + ((cartX - wallX) * i) / coils;
+        const cy = springY + (i % 2 === 0 ? -8 : 8);
+        ctx.lineTo(cx, cy);
+      }
+      ctx.lineTo(cartX, springY);
+      ctx.stroke();
+
+      // Cart
+      const y = hillHeight(state.x, state.hMax);
+      const cpx = toPxX(state.x);
+      const cpy = toPxY(y);
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath();
+      ctx.roundRect(cpx - 16, cpy - 26, 32, 24, 6);
+      ctx.fill();
+
+      // Labels
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "12px system-ui";
+      ctx.fillText("Spring Zone", toPxX(0.3), toPxY(0) + 24);
+      ctx.fillText(`Hill (h=${state.hMax.toFixed(1)}m)`, toPxX(4.4), toPxY(0) + 24);
+      ctx.fillText(`Rough Patch (μₖ=${state.mu.toFixed(2)})`, toPxX(8.6), toPxY(0) + 24);
+    }
+
+    function updateUI() {
+      const y = hillHeight(state.x, state.hMax);
+      const kE = 0.5 * state.m * state.v ** 2;
+      const ug = state.m * g * y;
+      const us = state.x < SPRING_EQ ? 0.5 * state.k * (SPRING_EQ - state.x) ** 2 : 0;
+      const eMech = kE + ug + us;
+      const scale = Math.max(state.eTotal, 1);
+
+      document.getElementById("kBar").style.width = `${Math.min(100, (kE / scale) * 100)}%`;
+      document.getElementById("ugBar").style.width = `${Math.min(100, (ug / scale) * 100)}%`;
+      document.getElementById("usBar").style.width = `${Math.min(100, (us / scale) * 100)}%`;
+      document.getElementById("ethBar").style.width = `${Math.min(100, (state.eth / scale) * 100)}%`;
+
+      document.getElementById("kBarVal").textContent = `${kE.toFixed(1)} J`;
+      document.getElementById("ugBarVal").textContent = `${ug.toFixed(1)} J`;
+      document.getElementById("usBarVal").textContent = `${us.toFixed(1)} J`;
+      document.getElementById("ethBarVal").textContent = `${state.eth.toFixed(1)} J`;
+
+      document.getElementById("eTotOut").textContent = `${state.eTotal.toFixed(2)} J`;
+      document.getElementById("eMechOut").textContent = `${eMech.toFixed(2)} J`;
+
+      document.getElementById("xOut").textContent = state.x.toFixed(2);
+      document.getElementById("yOut").textContent = y.toFixed(2);
+      document.getElementById("vOut").textContent = Math.abs(state.v).toFixed(2);
+      document.getElementById("pOut").textContent = state.lastPower.toFixed(2);
+      document.getElementById("wncOut").textContent = (-state.eth).toFixed(2);
+    }
+
+    function togglePlay() {
+      state.running = !state.running;
+      document.getElementById("playBtn").textContent = state.running ? "Pause" : "Launch";
+    }
+
+    function stepSim() {
+      state.running = false;
+      document.getElementById("playBtn").textContent = "Launch";
+      stepPhysics(0.01);
+      updateUI();
+      draw();
+    }
+
+    ["m", "k", "dx", "h", "mu"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", resetSim);
+    });
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.03, (now - lastTime) / 1000);
+      lastTime = now;
+      if (state.running) {
+        const substeps = 4;
+        for (let i = 0; i < substeps; i++) stepPhysics(dt / substeps);
+        updateUI();
+        draw();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    resetSim();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

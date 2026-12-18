@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kinematics Lab — AP Physics C Lab</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --panel-alt: #0f172a;
+  --border: #334155;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --purple: #c084fc;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+header {
+  background: #0b1120;
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+header p {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 24px;
+  background: #131c31;
+  border-bottom: 1px solid var(--border);
+}
+.tab-btn {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.tab-btn:hover { border-color: var(--accent); }
+.tab-btn.active {
+  background: var(--accent);
+  color: #0f172a;
+  border-color: var(--accent);
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 18px;
+  padding: 18px 24px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+@media (max-width: 960px) {
+  .workspace { grid-template-columns: 1fr; }
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.card h2 {
+  font-size: 1rem;
+  color: var(--accent);
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+.control-group {
+  margin-bottom: 12px;
+}
+.control-group label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.control-group label span.val {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+input[type=range] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+select {
+  width: 100%;
+  background: var(--panel-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 0.86rem;
+}
+.btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.btn {
+  flex: 1;
+  background: var(--accent);
+  color: #0f172a;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.btn.secondary {
+  background: var(--panel-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn:hover { opacity: 0.9; }
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 10px;
+  cursor: pointer;
+}
+.canvas-wrap {
+  position: relative;
+  background: #0b1120;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 360px;
+}
+.readout-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stat-box {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.stat-box .k {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.stat-box .v {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+.stat-box .v.amber { color: var(--amber); }
+.stat-box .v.red { color: var(--red); }
+.stat-box .v.accent { color: var(--accent); }
+.eq-box {
+  background: #0b1120;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: 'Cascadia Code', 'Fira Code', monospace;
+  font-size: 0.85rem;
+  color: #e2e8f0;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+.nav-hub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #020617;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.nav-pill {
+  background: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.nav-pill.active {
+  background: var(--accent-2);
+  color: #fff;
+  border-color: var(--accent-2);
+}
+.lab-section { display: none; }
+.lab-section.active { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Kinematics Lab</h1>
+    <p>AP Physics C: Mechanics — Projectile, 1D, Free Fall & Relative Velocity</p>
+  </div>
+  <div><a class="nav-pill" href="../index.html">← All Labs Hub</a></div>
+</header>
+
+<div class="tabs" id="kn-tabs">
+  <button class="tab-btn active" data-sc="proj">1. Projectile Motion</button>
+  <button class="tab-btn" data-sc="1d">2. 1D Constant Acceleration</button>
+  <button class="tab-btn" data-sc="freefall">3. Vertical Launch &amp; Free Fall</button>
+  <button class="tab-btn" data-sc="rel">4. Relative Velocity (River Boat)</button>
+</div>
+<div class="workspace">
+  <div class="card">
+    <h2>Parameters</h2>
+    <div id="kn-controls"></div>
+    <div class="btn-row">
+      <button class="btn" id="kn-play">Pause</button>
+      <button class="btn secondary" id="kn-reset">Reset</button>
+    </div>
+  </div>
+  <div>
+    <div class="canvas-wrap"><canvas id="kn-canvas" width="900" height="360"></canvas></div>
+    <div class="readout-grid" id="kn-readouts"></div>
+    <div class="card">
+      <h2>AP Physics C Equations &amp; State</h2>
+      <div class="eq-box" id="kn-eq"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+(function(){
+  const g = 9.81;
+  let sc = 'proj', playing = true, t = 0;
+  const P = { v0: 28, theta: 45, y0: 0, a: 3.0, vr: 3.0, vb: 6.0 };
+  const canvas = document.getElementById('kn-canvas'), ctx = canvas.getContext('2d');
+  const controls = document.getElementById('kn-controls'), readouts = document.getElementById('kn-readouts'), eqBox = document.getElementById('kn-eq');
+
+  function slider(id, label, min, max, step, val, unit, onCh) {
+    const d = document.createElement('div'); d.className = 'control-group';
+    d.innerHTML = `<label><span>${label}</span><span class="val">${val}${unit}</span></label>
+      <input type="range" min="${min}" max="${max}" step="${step}" value="${val}">`;
+    controls.appendChild(d);
+    d.querySelector('input').addEventListener('input', e => {
+      const n = parseFloat(e.target.value); d.querySelector('.val').textContent = n + unit; onCh(n);
+    });
+  }
+  function renderControls() {
+    controls.innerHTML = '';
+    if (sc === 'proj') {
+      slider('kn-v0', 'Initial Speed v₀', 5, 50, 1, P.v0, ' m/s', n => P.v0 = n);
+      slider('kn-th', 'Launch Angle θ', 5, 85, 1, P.theta, '°', n => P.theta = n);
+      slider('kn-y0', 'Initial Height y₀', 0, 30, 1, P.y0, ' m', n => P.y0 = n);
+    } else if (sc === '1d') {
+      slider('kn-v0', 'Initial Velocity v₀', -10, 20, 0.5, P.v0*0.4, ' m/s', n => P.v0 = n/0.4);
+      slider('kn-a', 'Acceleration a', -5, 10, 0.2, P.a, ' m/s²', n => P.a = n);
+    } else if (sc === 'freefall') {
+      slider('kn-v0', 'Launch Velocity v₀', 0, 35, 1, P.v0, ' m/s', n => P.v0 = n);
+      slider('kn-y0', 'Initial Height y₀', 0, 30, 1, P.y0, ' m', n => P.y0 = n);
+    } else {
+      slider('kn-vb', 'Boat Speed v_b', 2, 12, 0.5, P.vb, ' m/s', n => P.vb = n);
+      slider('kn-vr', 'River Current v_r', 0, 8, 0.5, P.vr, ' m/s', n => P.vr = n);
+    }
+  }
+  function step(dt) {
+    if (playing) t += dt;
+    ctx.clearRect(0,0,900,360);
+    if (sc === 'proj') {
+      const th = P.theta * Math.PI/180;
+      const vx = P.v0*Math.cos(th), vy0 = P.v0*Math.sin(th);
+      const tFlight = (vy0 + Math.sqrt(vy0*vy0 + 2*g*P.y0)) / g;
+      const tt = t % (tFlight + 0.5);
+      const tc = Math.min(tt, tFlight);
+      const range = vx * tFlight;
+      const hMax = P.y0 + (vy0*vy0)/(2*g);
+      const scale = Math.min(780/Math.max(range, 20), 260/Math.max(hMax, 10));
+      ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(40,320); ctx.lineTo(860,320); ctx.stroke();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath();
+      for (let i=0; i<=60; i++) {
+        const ti = tFlight*i/60, px = 40 + vx*ti*scale, py = 320 - (P.y0 + vy0*ti - 0.5*g*ti*ti)*scale;
+        if (i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      }
+      ctx.stroke();
+      const bx = 40 + vx*tc*scale, by = 320 - (P.y0 + vy0*tc - 0.5*g*tc*tc)*scale;
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI*2); ctx.fill();
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Range R</div><div class="v accent">${range.toFixed(1)} m</div></div>
+        <div class="stat-box"><div class="k">Max Height</div><div class="v">${hMax.toFixed(1)} m</div></div>
+        <div class="stat-box"><div class="k">Flight Time</div><div class="v amber">${tFlight.toFixed(2)} s</div></div>
+        <div class="stat-box"><div class="k">Current t</div><div class="v">${tc.toFixed(2)} s</div></div>`;
+      eqBox.textContent = `x(t) = v₀cos(θ)t | y(t) = y₀ + v₀sin(θ)t - ½gt²
+R = ${range.toFixed(1)} m,  H_max = ${hMax.toFixed(1)} m,  T = ${tFlight.toFixed(2)} s`;
+    } else if (sc === '1d') {
+      const tt = t % 6;
+      const v0 = P.v0*0.4;
+      const xPos = v0*tt + 0.5*P.a*tt*tt;
+      const vCur = v0 + P.a*tt;
+      ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(50, 220); ctx.lineTo(850, 220); ctx.stroke();
+      const cx = Math.max(50, Math.min(850, 200 + xPos*8));
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(cx-22, 175, 44, 44);
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Position x</div><div class="v accent">${xPos.toFixed(1)} m</div></div>
+        <div class="stat-box"><div class="k">Velocity v</div><div class="v">${vCur.toFixed(1)} m/s</div></div>
+        <div class="stat-box"><div class="k">Accel a</div><div class="v amber">${P.a.toFixed(1)} m/s²</div></div>
+        <div class="stat-box"><div class="k">Time t</div><div class="v">${tt.toFixed(2)} s</div></div>`;
+      eqBox.textContent = `x(t) = x₀ + v₀t + ½at² = ${xPos.toFixed(1)} m
+v(t) = v₀ + at = ${vCur.toFixed(1)} m/s
+v² = v₀² + 2aΔx`;
+    } else if (sc === 'freefall') {
+      const tFlight = (P.v0 + Math.sqrt(P.v0*P.v0 + 2*g*P.y0)) / g;
+      const tt = Math.min(t % (tFlight+0.5), tFlight);
+      const y = P.y0 + P.v0*tt - 0.5*g*tt*tt;
+      const vy = P.v0 - g*tt;
+      const hMax = P.y0 + P.v0*P.v0/(2*g);
+      const scY = 260 / Math.max(hMax, 10);
+      ctx.fillStyle = '#334155'; ctx.fillRect(0, 320, 900, 40);
+      ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(450, 320 - y*scY, 10, 0, Math.PI*2); ctx.fill();
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Height y</div><div class="v accent">${y.toFixed(1)} m</div></div>
+        <div class="stat-box"><div class="k">Velocity v_y</div><div class="v amber">${vy.toFixed(1)} m/s</div></div>
+        <div class="stat-box"><div class="k">Max Height</div><div class="v">${hMax.toFixed(1)} m</div></div>
+        <div class="stat-box"><div class="k">Flight Time</div><div class="v">${tFlight.toFixed(2)} s</div></div>`;
+      eqBox.textContent = `y(t) = y₀ + v₀t - ½gt²
+v_y(t) = v₀ - gt = ${vy.toFixed(1)} m/s`;
+    } else {
+      const W = 120;
+      const tCross = W / P.vb;
+      const drift = P.vr * tCross;
+      const vNet = Math.hypot(P.vb, P.vr);
+      const tt = t % (tCross + 0.6);
+      const tc = Math.min(tt, tCross);
+      ctx.fillStyle = '#0c4a6e'; ctx.fillRect(0, 70, 900, 220);
+      const bx = 250 + P.vr*tc*2.5, by = 280 - P.vb*tc*(200/W);
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(bx, by, 9, 0, Math.PI*2); ctx.fill();
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Cross Time</div><div class="v accent">${tCross.toFixed(2)} s</div></div>
+        <div class="stat-box"><div class="k">Drift x</div><div class="v amber">${drift.toFixed(1)} m</div></div>
+        <div class="stat-box"><div class="k">Net Speed</div><div class="v">${vNet.toFixed(2)} m/s</div></div>`;
+      eqBox.textContent = `v⃗_boat/ground = v⃗_boat/water + v⃗_water/ground
+|v_net| = √(v_b² + v_r²) = ${vNet.toFixed(2)} m/s | Drift = ${drift.toFixed(1)} m`;
+    }
+  }
+  document.querySelectorAll('#kn-tabs .tab-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#kn-tabs .tab-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); sc = b.dataset.sc; t = 0; renderControls();
+  }));
+  document.getElementById('kn-play').addEventListener('click', e => { playing = !playing; e.target.textContent = playing ? 'Pause' : 'Play'; });
+  document.getElementById('kn-reset').addEventListener('click', () => { t = 0; });
+  renderControls();
+  let last = performance.now();
+  function loop(now) { step(Math.min(0.05, (now-last)/1000)); last = now; requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+})();
+
+</script>
+</body>
+</html>

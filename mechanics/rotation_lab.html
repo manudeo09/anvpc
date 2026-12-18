@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rotation & Torque Lab — AP Physics C Lab</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --panel-alt: #0f172a;
+  --border: #334155;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --purple: #c084fc;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+header {
+  background: #0b1120;
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+header p {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 24px;
+  background: #131c31;
+  border-bottom: 1px solid var(--border);
+}
+.tab-btn {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.tab-btn:hover { border-color: var(--accent); }
+.tab-btn.active {
+  background: var(--accent);
+  color: #0f172a;
+  border-color: var(--accent);
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 18px;
+  padding: 18px 24px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+@media (max-width: 960px) {
+  .workspace { grid-template-columns: 1fr; }
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.card h2 {
+  font-size: 1rem;
+  color: var(--accent);
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+.control-group {
+  margin-bottom: 12px;
+}
+.control-group label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.control-group label span.val {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+input[type=range] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+select {
+  width: 100%;
+  background: var(--panel-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 0.86rem;
+}
+.btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.btn {
+  flex: 1;
+  background: var(--accent);
+  color: #0f172a;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.btn.secondary {
+  background: var(--panel-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn:hover { opacity: 0.9; }
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 10px;
+  cursor: pointer;
+}
+.canvas-wrap {
+  position: relative;
+  background: #0b1120;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 360px;
+}
+.readout-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stat-box {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.stat-box .k {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.stat-box .v {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+.stat-box .v.amber { color: var(--amber); }
+.stat-box .v.red { color: var(--red); }
+.stat-box .v.accent { color: var(--accent); }
+.eq-box {
+  background: #0b1120;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: 'Cascadia Code', 'Fira Code', monospace;
+  font-size: 0.85rem;
+  color: #e2e8f0;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+.nav-hub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #020617;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.nav-pill {
+  background: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.nav-pill.active {
+  background: var(--accent-2);
+  color: #fff;
+  border-color: var(--accent-2);
+}
+.lab-section { display: none; }
+.lab-section.active { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Rotation & Torque Lab</h1>
+    <p>AP Physics C: Mechanics — Rolling, Beam, Pulley & L=Iω</p>
+  </div>
+  <div><a class="nav-pill" href="../index.html">← All Labs Hub</a></div>
+</header>
+
+<div class="tabs" id="rt-tabs">
+  <button class="tab-btn active" data-sc="roll">1. Rolling Race (I Comparison)</button>
+  <button class="tab-btn" data-sc="beam">2. Torque &amp; Equilibrium Beam</button>
+  <button class="tab-btn" data-sc="pulley">3. Massive Pulley Atwood</button>
+  <button class="tab-btn" data-sc="angmom">4. Angular Momentum (L=Iω)</button>
+</div>
+<div class="workspace">
+  <div class="card">
+    <h2>Parameters</h2>
+    <div id="rt-controls"></div>
+    <div class="btn-row">
+      <button class="btn" id="rt-play">Pause</button>
+      <button class="btn secondary" id="rt-reset">Reset</button>
+    </div>
+  </div>
+  <div>
+    <div class="canvas-wrap"><canvas id="rt-canvas" width="900" height="360"></canvas></div>
+    <div class="readout-grid" id="rt-readouts"></div>
+    <div class="card">
+      <h2>AP Physics C Equations &amp; State</h2>
+      <div class="eq-box" id="rt-eq"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+(function(){
+  const g = 9.81;
+  let sc = 'roll', playing = true, t = 0;
+  const P = { theta: 25, m1: 4, m2: 6, Mp: 4, R: 1 };
+  const canvas = document.getElementById('rt-canvas'), ctx = canvas.getContext('2d');
+  const controls = document.getElementById('rt-controls'), readouts = document.getElementById('rt-readouts'), eqBox = document.getElementById('rt-eq');
+  function slider(id, label, min, max, step, val, unit, onCh) {
+    const d = document.createElement('div'); d.className = 'control-group';
+    d.innerHTML = `<label><span>${label}</span><span class="val">${val}${unit}</span></label>
+      <input type="range" min="${min}" max="${max}" step="${step}" value="${val}">`;
+    controls.appendChild(d);
+    d.querySelector('input').addEventListener('input', e => {
+      const n = parseFloat(e.target.value); d.querySelector('.val').textContent = n + unit; onCh(n);
+    });
+  }
+  function renderControls() {
+    controls.innerHTML = '';
+    if (sc === 'roll') slider('rt-th', 'Incline θ', 10, 50, 1, P.theta, '°', n => P.theta = n);
+    else if (sc === 'beam') {
+      slider('rt-m1', 'Left Mass m₁', 1, 15, 0.5, P.m1, ' kg', n => P.m1 = n);
+      slider('rt-m2', 'Right Mass m₂', 1, 15, 0.5, P.m2, ' kg', n => P.m2 = n);
+    } else if (sc === 'pulley') {
+      slider('rt-m1', 'm₁', 1, 15, 0.5, P.m1, ' kg', n => P.m1 = n);
+      slider('rt-m2', 'm₂', 1, 15, 0.5, P.m2, ' kg', n => P.m2 = n);
+      slider('rt-mp', 'Pulley Mass M', 0, 12, 0.5, P.Mp, ' kg', n => P.Mp = n);
+    } else {
+      slider('rt-r', 'Radius r (skater arms)', 0.4, 2.0, 0.1, P.R, ' m', n => P.R = n);
+    }
+  }
+  function step(dt) {
+    if (playing) t += dt;
+    ctx.clearRect(0,0,900,360);
+    if (sc === 'roll') {
+      const th = P.theta * Math.PI/180, gs = g * Math.sin(th);
+      const aSp = gs/(1+0.4), aDk = gs/(1+0.5), aHp = gs/(1+1.0);
+      const tt = t % 3.2;
+      ctx.fillStyle = '#334155'; ctx.fillRect(80, 90, 740, 8); ctx.fillRect(80, 180, 740, 8); ctx.fillRect(80, 270, 740, 8);
+      [[aSp,'#4ade80',70,'Sphere (2/5)'],[aDk,'#38bdf8',160,'Disk (1/2)'],[aHp,'#f87171',250,'Hoop (1)']].forEach(([a,c,y,lbl])=>{
+        const px = Math.min(800, 100 + 0.5*a*tt*tt*28);
+        ctx.fillStyle = c; ctx.beginPath(); ctx.arc(px, y, 18, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px sans-serif'; ctx.fillText(lbl, 90, y-26);
+      });
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Solid Sphere a</div><div class="v">${aSp.toFixed(2)} m/s²</div></div>
+        <div class="stat-box"><div class="k">Solid Disk a</div><div class="v accent">${aDk.toFixed(2)} m/s²</div></div>
+        <div class="stat-box"><div class="k">Thin Hoop a</div><div class="v red">${aHp.toFixed(2)} m/s²</div></div>`;
+      eqBox.textContent = `a = g·sin(θ) / (1 + c), where I = c·mR²
+Sphere (c=0.4) wins, Disk (c=0.5) 2nd, Hoop (c=1.0) last`;
+    } else if (sc === 'beam') {
+      const netT = (P.m2 - P.m1) * g * 2;
+      const tilt = Math.max(-0.25, Math.min(0.25, netT * 0.002));
+      ctx.save(); ctx.translate(450, 200); ctx.rotate(tilt);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(-200, -10, 400, 20);
+      ctx.fillStyle = '#fbbf24'; ctx.fillRect(-190, -50, 36, 40);
+      ctx.fillStyle = '#4ade80'; ctx.fillRect(154, -50, 36, 40);
+      ctx.restore();
+      ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.moveTo(450,200); ctx.lineTo(425,260); ctx.lineTo(475,260); ctx.closePath(); ctx.fill();
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Net Torque τ</div><div class="v amber">${netT.toFixed(1)} N·m</div></div>
+        <div class="stat-box"><div class="k">Status</div><div class="v">${Math.abs(netT)<0.5?'Equilibrium':'Rotating'}</div></div>`;
+      eqBox.textContent = `τ_net = (m₂ - m₁)g·L = ${netT.toFixed(1)} N·m`;
+    } else if (sc === 'pulley') {
+      const a = (P.m2 - P.m1)*g / (P.m1 + P.m2 + 0.5*P.Mp);
+      ctx.beginPath(); ctx.arc(450, 120, 40, 0, Math.PI*2); ctx.fillStyle = '#64748b'; ctx.fill();
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(390, 210, 40, 40);
+      ctx.fillStyle = '#818cf8'; ctx.fillRect(470, 210, 40, 40);
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Accel a</div><div class="v accent">${a.toFixed(2)} m/s²</div></div>
+        <div class="stat-box"><div class="k">I_pulley</div><div class="v">½MR²</div></div>`;
+      eqBox.textContent = `a = (m₂ - m₁)g / (m₁ + m₂ + ½M) = ${a.toFixed(2)} m/s²`;
+    } else {
+      const L = 12, I = 2 * P.R * P.R, omega = L / I;
+      ctx.save(); ctx.translate(450, 180); ctx.rotate(t * omega);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-P.R*55, 0); ctx.lineTo(P.R*55, 0); ctx.stroke();
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(-P.R*55, 0, 10, 0, Math.PI*2); ctx.arc(P.R*55, 0, 10, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Moment I</div><div class="v accent">${I.toFixed(2)} kg·m²</div></div>
+        <div class="stat-box"><div class="k">ω</div><div class="v amber">${omega.toFixed(2)} rad/s</div></div>
+        <div class="stat-box"><div class="k">L = Iω</div><div class="v">${L} kg·m²/s</div></div>`;
+      eqBox.textContent = `L = Iω = const = 12 kg·m²/s
+I = 2r² = ${I.toFixed(2)} ⇒ ω = ${omega.toFixed(2)} rad/s`;
+    }
+  }
+  document.querySelectorAll('#rt-tabs .tab-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#rt-tabs .tab-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); sc = b.dataset.sc; t = 0; renderControls();
+  }));
+  document.getElementById('rt-play').addEventListener('click', e => { playing = !playing; e.target.textContent = playing ? 'Pause' : 'Play'; });
+  document.getElementById('rt-reset').addEventListener('click', () => { t = 0; });
+  renderControls();
+  let last = performance.now();
+  function loop(now) { step(Math.min(0.05, (now-last)/1000)); last = now; requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+})();
+
+</script>
+</body>
+</html>

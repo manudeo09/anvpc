@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Work, Energy & Momentum Lab — AP Physics C Lab</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --panel-alt: #0f172a;
+  --border: #334155;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --purple: #c084fc;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+header {
+  background: #0b1120;
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+header p {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 24px;
+  background: #131c31;
+  border-bottom: 1px solid var(--border);
+}
+.tab-btn {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.tab-btn:hover { border-color: var(--accent); }
+.tab-btn.active {
+  background: var(--accent);
+  color: #0f172a;
+  border-color: var(--accent);
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 18px;
+  padding: 18px 24px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+@media (max-width: 960px) {
+  .workspace { grid-template-columns: 1fr; }
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.card h2 {
+  font-size: 1rem;
+  color: var(--accent);
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+.control-group {
+  margin-bottom: 12px;
+}
+.control-group label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.control-group label span.val {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+input[type=range] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+select {
+  width: 100%;
+  background: var(--panel-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 0.86rem;
+}
+.btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.btn {
+  flex: 1;
+  background: var(--accent);
+  color: #0f172a;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.btn.secondary {
+  background: var(--panel-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn:hover { opacity: 0.9; }
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 10px;
+  cursor: pointer;
+}
+.canvas-wrap {
+  position: relative;
+  background: #0b1120;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 360px;
+}
+.readout-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stat-box {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.stat-box .k {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.stat-box .v {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+.stat-box .v.amber { color: var(--amber); }
+.stat-box .v.red { color: var(--red); }
+.stat-box .v.accent { color: var(--accent); }
+.eq-box {
+  background: #0b1120;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: 'Cascadia Code', 'Fira Code', monospace;
+  font-size: 0.85rem;
+  color: #e2e8f0;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+.nav-hub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #020617;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.nav-pill {
+  background: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.nav-pill.active {
+  background: var(--accent-2);
+  color: #fff;
+  border-color: var(--accent-2);
+}
+.lab-section { display: none; }
+.lab-section.active { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Work, Energy & Momentum Lab</h1>
+    <p>AP Physics C: Mechanics — Collisions, Springs, Ballistic & Ramp</p>
+  </div>
+  <div><a class="nav-pill" href="../index.html">← All Labs Hub</a></div>
+</header>
+
+<div class="tabs" id="em-tabs">
+  <button class="tab-btn active" data-sc="coll">1. 1D Collisions</button>
+  <button class="tab-btn" data-sc="spring">2. Spring-Mass Energy</button>
+  <button class="tab-btn" data-sc="ballistic">3. Ballistic Pendulum</button>
+  <button class="tab-btn" data-sc="ramp">4. Work-Energy on Ramp</button>
+</div>
+<div class="workspace">
+  <div class="card">
+    <h2>Parameters</h2>
+    <div id="em-controls"></div>
+    <div class="btn-row">
+      <button class="btn" id="em-play">Pause</button>
+      <button class="btn secondary" id="em-reset">Reset</button>
+    </div>
+  </div>
+  <div>
+    <div class="canvas-wrap"><canvas id="em-canvas" width="900" height="360"></canvas></div>
+    <div class="readout-grid" id="em-readouts"></div>
+    <div class="card">
+      <h2>AP Physics C Equations &amp; State</h2>
+      <div class="eq-box" id="em-eq"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+(function(){
+  const g = 9.81;
+  let sc = 'coll', playing = true, t = 0;
+  const P = { m1: 3, m2: 5, v1: 6, v2: -2, e: 1.0, k: 40, A: 2, h: 4, muk: 0.2 };
+  const canvas = document.getElementById('em-canvas'), ctx = canvas.getContext('2d');
+  const controls = document.getElementById('em-controls'), readouts = document.getElementById('em-readouts'), eqBox = document.getElementById('em-eq');
+
+  function slider(id, label, min, max, step, val, unit, onCh) {
+    const d = document.createElement('div'); d.className = 'control-group';
+    d.innerHTML = `<label><span>${label}</span><span class="val">${val}${unit}</span></label>
+      <input type="range" min="${min}" max="${max}" step="${step}" value="${val}">`;
+    controls.appendChild(d);
+    d.querySelector('input').addEventListener('input', e => {
+      const n = parseFloat(e.target.value); d.querySelector('.val').textContent = n + unit; onCh(n);
+    });
+  }
+  function renderControls() {
+    controls.innerHTML = '';
+    if (sc === 'coll') {
+      slider('em-m1', 'Mass m₁', 1, 10, 0.5, P.m1, ' kg', n => P.m1 = n);
+      slider('em-m2', 'Mass m₂', 1, 10, 0.5, P.m2, ' kg', n => P.m2 = n);
+      slider('em-v1', 'v₁ᵢ', -10, 10, 0.5, P.v1, ' m/s', n => P.v1 = n);
+      slider('em-v2', 'v₂ᵢ', -10, 10, 0.5, P.v2, ' m/s', n => P.v2 = n);
+      slider('em-e', 'Restitution e (1=elastic)', 0, 1, 0.05, P.e, '', n => P.e = n);
+    } else if (sc === 'spring') {
+      slider('em-m1', 'Mass m', 0.5, 10, 0.5, P.m1, ' kg', n => P.m1 = n);
+      slider('em-k', 'Spring k', 10, 120, 2, P.k, ' N/m', n => P.k = n);
+      slider('em-A', 'Amplitude A', 0.5, 4, 0.1, P.A, ' m', n => P.A = n);
+    } else if (sc === 'ballistic') {
+      slider('em-m1', 'Bullet m (×0.01 kg)', 1, 10, 0.5, P.m1, '0 g', n => P.m1 = n);
+      slider('em-m2', 'Block M', 1, 10, 0.5, P.m2, ' kg', n => P.m2 = n);
+      slider('em-v1', 'Bullet Speed v₀', 50, 400, 10, P.v1*30, ' m/s', n => P.v1 = n/30);
+    } else {
+      slider('em-h', 'Start Height h', 1, 10, 0.5, P.h, ' m', n => P.h = n);
+      slider('em-muk', 'Friction μk', 0, 0.5, 0.02, P.muk, '', n => P.muk = n);
+    }
+  }
+  function step(dt) {
+    if (playing) t += dt;
+    ctx.clearRect(0,0,900,360);
+    if (sc === 'coll') {
+      const m1=P.m1, m2=P.m2, v1=P.v1, v2=P.v2, e=P.e;
+      const v1f = (m1*v1 + m2*v2 - m2*e*(v1-v2)) / (m1+m2);
+      const v2f = (m1*v1 + m2*v2 + m1*e*(v1-v2)) / (m1+m2);
+      const Ki = 0.5*m1*v1*v1 + 0.5*m2*v2*v2;
+      const Kf = 0.5*m1*v1f*v1f + 0.5*m2*v2f*v2f;
+      const tt = t % 4, hit = 2;
+      const x1 = tt < hit ? 420 + (tt-hit)*v1*35 : 420 + (tt-hit)*v1f*35;
+      const x2 = tt < hit ? 470 + (tt-hit)*v2*35 : 470 + (tt-hit)*v2f*35;
+      ctx.fillStyle = '#334155'; ctx.fillRect(0, 220, 900, 10);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(x1-25, 170, 50, 50);
+      ctx.fillStyle = '#818cf8'; ctx.fillRect(x2-25, 170, 50, 50);
+      readouts.innerHTML = `<div class="stat-box"><div class="k">v₁f</div><div class="v accent">${v1f.toFixed(2)} m/s</div></div>
+        <div class="stat-box"><div class="k">v₂f</div><div class="v amber">${v2f.toFixed(2)} m/s</div></div>
+        <div class="stat-box"><div class="k">ΔKE</div><div class="v red">${(Kf-Ki).toFixed(1)} J</div></div>`;
+      eqBox.textContent = `p_i = p_f = ${(m1*v1+m2*v2).toFixed(2)} kg·m/s
+v₁f = ${v1f.toFixed(2)} m/s | v₂f = ${v2f.toFixed(2)} m/s | KE_i = ${Ki.toFixed(1)} J, KE_f = ${Kf.toFixed(1)} J`;
+    } else if (sc === 'spring') {
+      const w = Math.sqrt(P.k/P.m1);
+      const x = P.A * Math.cos(w*t), v = -P.A*w*Math.sin(w*t);
+      const U = 0.5*P.k*x*x, K = 0.5*P.m1*v*v, E = U+K;
+      ctx.fillStyle = '#334155'; ctx.fillRect(60, 210, 780, 10);
+      const bx = 450 + x*70;
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(80,185); ctx.lineTo(bx-25,185); ctx.stroke();
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(bx-25, 160, 50, 50);
+      readouts.innerHTML = `<div class="stat-box"><div class="k">PE (½kx²)</div><div class="v accent">${U.toFixed(1)} J</div></div>
+        <div class="stat-box"><div class="k">KE (½mv²)</div><div class="v amber">${K.toFixed(1)} J</div></div>
+        <div class="stat-box"><div class="k">Total E</div><div class="v">${E.toFixed(1)} J</div></div>`;
+      eqBox.textContent = `E = ½kA² = ${E.toFixed(1)} J | U = ½kx² = ${U.toFixed(1)} J | K = ½mv² = ${K.toFixed(1)} J`;
+    } else if (sc === 'ballistic') {
+      const m = P.m1 * 0.01, M = P.m2, v0 = P.v1*30;
+      const V = m*v0 / (m+M);
+      const hMax = V*V / (2*g);
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(450, 50); ctx.lineTo(450+Math.sin(t)*60, 220); ctx.stroke();
+      ctx.fillStyle = '#818cf8'; ctx.fillRect(425+Math.sin(t)*60, 200, 50, 40);
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Post-hit Speed V</div><div class="v accent">${V.toFixed(2)} m/s</div></div>
+        <div class="stat-box"><div class="k">Max Rise h</div><div class="v amber">${hMax.toFixed(3)} m</div></div>`;
+      eqBox.textContent = `V = mv₀ / (m+M) = ${V.toFixed(2)} m/s
+h = V² / (2g) = ${hMax.toFixed(3)} m`;
+    } else {
+      const L = P.h / Math.sin(0.5);
+      const dFlat = (P.h - P.muk*L*Math.cos(0.5)) / Math.max(P.muk, 0.01);
+      ctx.fillStyle = '#334155'; ctx.fillRect(100, 260, 700, 20);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(220 + ((t*60)%350), 215, 45, 45);
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Initial PE</div><div class="v accent">${(g*P.h).toFixed(1)} J/kg</div></div>
+        <div class="stat-box"><div class="k">Stopping Dist</div><div class="v amber">${Math.max(0,dFlat).toFixed(1)} m</div></div>`;
+      eqBox.textContent = `mgh = W_f = μₖ·mg·d  ⇒  d = ${Math.max(0,dFlat).toFixed(1)} m`;
+    }
+  }
+  document.querySelectorAll('#em-tabs .tab-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#em-tabs .tab-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); sc = b.dataset.sc; t = 0; renderControls();
+  }));
+  document.getElementById('em-play').addEventListener('click', e => { playing = !playing; e.target.textContent = playing ? 'Pause' : 'Play'; });
+  document.getElementById('em-reset').addEventListener('click', () => { t = 0; });
+  renderControls();
+  let last = performance.now();
+  function loop(now) { step(Math.min(0.05, (now-last)/1000)); last = now; requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+})();
+
+</script>
+</body>
+</html>

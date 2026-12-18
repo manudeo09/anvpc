@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Oscillations (SHM) Lab — AP Physics C Lab</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --panel-alt: #0f172a;
+  --border: #334155;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --purple: #c084fc;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+header {
+  background: #0b1120;
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+header p {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 24px;
+  background: #131c31;
+  border-bottom: 1px solid var(--border);
+}
+.tab-btn {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.tab-btn:hover { border-color: var(--accent); }
+.tab-btn.active {
+  background: var(--accent);
+  color: #0f172a;
+  border-color: var(--accent);
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 18px;
+  padding: 18px 24px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+@media (max-width: 960px) {
+  .workspace { grid-template-columns: 1fr; }
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.card h2 {
+  font-size: 1rem;
+  color: var(--accent);
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+.control-group {
+  margin-bottom: 12px;
+}
+.control-group label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.control-group label span.val {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+input[type=range] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+select {
+  width: 100%;
+  background: var(--panel-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 0.86rem;
+}
+.btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.btn {
+  flex: 1;
+  background: var(--accent);
+  color: #0f172a;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.btn.secondary {
+  background: var(--panel-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn:hover { opacity: 0.9; }
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 10px;
+  cursor: pointer;
+}
+.canvas-wrap {
+  position: relative;
+  background: #0b1120;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 360px;
+}
+.readout-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stat-box {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.stat-box .k {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.stat-box .v {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+.stat-box .v.amber { color: var(--amber); }
+.stat-box .v.red { color: var(--red); }
+.stat-box .v.accent { color: var(--accent); }
+.eq-box {
+  background: #0b1120;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: 'Cascadia Code', 'Fira Code', monospace;
+  font-size: 0.85rem;
+  color: #e2e8f0;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+.nav-hub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #020617;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.nav-pill {
+  background: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.nav-pill.active {
+  background: var(--accent-2);
+  color: #fff;
+  border-color: var(--accent-2);
+}
+.lab-section { display: none; }
+.lab-section.active { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Oscillations (SHM) Lab</h1>
+    <p>AP Physics C: Mechanics — Spring, Pendulum & Damped</p>
+  </div>
+  <div><a class="nav-pill" href="../index.html">← All Labs Hub</a></div>
+</header>
+
+<div class="tabs" id="os-tabs">
+  <button class="tab-btn active" data-sc="shm">1. Spring-Mass SHM</button>
+  <button class="tab-btn" data-sc="pend">2. Simple Pendulum</button>
+  <button class="tab-btn" data-sc="damp">3. Damped Oscillator</button>
+</div>
+<div class="workspace">
+  <div class="card">
+    <h2>Parameters</h2>
+    <div id="os-controls"></div>
+    <div class="btn-row">
+      <button class="btn" id="os-play">Pause</button>
+      <button class="btn secondary" id="os-reset">Reset</button>
+    </div>
+  </div>
+  <div>
+    <div class="canvas-wrap"><canvas id="os-canvas" width="900" height="360"></canvas></div>
+    <div class="readout-grid" id="os-readouts"></div>
+    <div class="card">
+      <h2>AP Physics C Equations &amp; State</h2>
+      <div class="eq-box" id="os-eq"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+(function(){
+  const g = 9.81;
+  let sc = 'shm', playing = true, t = 0;
+  const P = { m: 2, k: 30, A: 2, L: 2.0, b: 0.4 };
+  const canvas = document.getElementById('os-canvas'), ctx = canvas.getContext('2d');
+  const controls = document.getElementById('os-controls'), readouts = document.getElementById('os-readouts'), eqBox = document.getElementById('os-eq');
+  function slider(id, label, min, max, step, val, unit, onCh) {
+    const d = document.createElement('div'); d.className = 'control-group';
+    d.innerHTML = `<label><span>${label}</span><span class="val">${val}${unit}</span></label>
+      <input type="range" min="${min}" max="${max}" step="${step}" value="${val}">`;
+    controls.appendChild(d);
+    d.querySelector('input').addEventListener('input', e => {
+      const n = parseFloat(e.target.value); d.querySelector('.val').textContent = n + unit; onCh(n);
+    });
+  }
+  function renderControls() {
+    controls.innerHTML = '';
+    if (sc === 'shm') {
+      slider('os-m', 'Mass m', 0.5, 10, 0.5, P.m, ' kg', n => P.m = n);
+      slider('os-k', 'Spring k', 5, 100, 1, P.k, ' N/m', n => P.k = n);
+      slider('os-A', 'Amplitude A', 0.5, 3.5, 0.1, P.A, ' m', n => P.A = n);
+    } else if (sc === 'pend') {
+      slider('os-L', 'Length L', 0.5, 5, 0.1, P.L, ' m', n => P.L = n);
+    } else {
+      slider('os-b', 'Damping b', 0.05, 2.5, 0.05, P.b, ' kg/s', n => P.b = n);
+    }
+  }
+  function step(dt) {
+    if (playing) t += dt;
+    ctx.clearRect(0,0,900,360);
+    if (sc === 'shm') {
+      const w = Math.sqrt(P.k/P.m), T = 2*Math.PI/w;
+      const x = P.A * Math.cos(w*t);
+      ctx.fillStyle = '#334155'; ctx.fillRect(60, 200, 780, 10);
+      const bx = 450 + x*65;
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(80,175); ctx.lineTo(bx-22,175); ctx.stroke();
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(bx-22, 150, 44, 44);
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Period T</div><div class="v accent">${T.toFixed(2)} s</div></div>
+        <div class="stat-box"><div class="k">ω</div><div class="v amber">${w.toFixed(2)} rad/s</div></div>
+        <div class="stat-box"><div class="k">x(t)</div><div class="v">${x.toFixed(2)} m</div></div>`;
+      eqBox.textContent = `T = 2π√(m/k) = ${T.toFixed(2)} s | x(t) = A·cos(ωt)`;
+    } else if (sc === 'pend') {
+      const w = Math.sqrt(g/P.L), T = 2*Math.PI/w;
+      const th = 0.4 * Math.cos(w*t);
+      const ox = 450, oy = 40, Lpx = 80 + P.L*35;
+      const px = ox + Lpx*Math.sin(th), py = oy + Lpx*Math.cos(th);
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(px,py); ctx.stroke();
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(px, py, 12, 0, Math.PI*2); ctx.fill();
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Period T</div><div class="v accent">${T.toFixed(2)} s</div></div>
+        <div class="stat-box"><div class="k">Length L</div><div class="v">${P.L.toFixed(1)} m</div></div>`;
+      eqBox.textContent = `T = 2π√(L/g) = ${T.toFixed(2)} s (small-angle approx.)`;
+    } else {
+      const w = Math.sqrt(P.k/P.m);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath();
+      for (let i=0; i<300; i++) {
+        const ti = i*0.04;
+        const y = 180 - 110*Math.exp(-P.b*ti/(2*P.m))*Math.cos(w*ti);
+        if (i===0) ctx.moveTo(40+i*2.7, y); else ctx.lineTo(40+i*2.7, y);
+      }
+      ctx.stroke();
+      readouts.innerHTML = `<div class="stat-box"><div class="k">Damping b</div><div class="v amber">${P.b} kg/s</div></div>
+        <div class="stat-box"><div class="k">Decay Rate</div><div class="v">${(P.b/(2*P.m)).toFixed(3)} s⁻¹</div></div>`;
+      eqBox.textContent = `x(t) = A·e^(-bt/2m)·cos(ω't)`;
+    }
+  }
+  document.querySelectorAll('#os-tabs .tab-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#os-tabs .tab-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); sc = b.dataset.sc; t = 0; renderControls();
+  }));
+  document.getElementById('os-play').addEventListener('click', e => { playing = !playing; e.target.textContent = playing ? 'Pause' : 'Play'; });
+  document.getElementById('os-reset').addEventListener('click', () => { t = 0; });
+  renderControls();
+  let last = performance.now();
+  function loop(now) { step(Math.min(0.05, (now-last)/1000)); last = now; requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+})();
+
+</script>
+</body>
+</html>
